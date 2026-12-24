@@ -78,8 +78,8 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button{c
 .les .bar{margin:8px 0 0}.les.on .bar{background:#0003}.les.on .bar i{background:#111}
 
 /* forms */
-input[type=text],textarea,select{width:100%;padding:13px 14px;background:var(--panel);border:1px solid transparent;font-size:16px}
-input[type=text]:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0}
+input[type=email],input[type=password],input[type=text],textarea,select{width:100%;padding:13px 14px;background:var(--panel);border:1px solid transparent;font-size:16px}
+input[type=email]:focus,input[type=password]:focus,input[type=text]:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0}
 textarea{resize:vertical;min-height:96px;display:block}
 .stack{display:grid;gap:6px}
 .cr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;min-height:56px;padding:12px 0;border-top:1px solid var(--line)}
@@ -193,6 +193,7 @@ html.pfs-on #pcard{position:static!important}
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="lines" aria-hidden="true"></div><div class="wel"><h1 id="welh">Keep your place in every lesson</h1>
   <button class="btn p wide" data-a="signin">Log in with Google <span aria-hidden="true">↱</span></button>
   <button class="btn wide" data-a="signin"><span aria-hidden="true">↰</span> Sign up with Google</button>
+  <button class="btn wide" data-a="email">Use email and password <span aria-hidden="true">↱</span></button>
   <p class="err" id="welmsg" role="alert"></p>
   <button class="skip mono" data-a="skipwel">Use without an account</button></div></div>
 <div id="toast" role="status"></div>
@@ -427,7 +428,7 @@ function vInsights(){const ds=days(rng),vals=ds.map(d=>S.l[dk(d)]||0),tot=vals.r
   ${S.c.length?S.c.map(c=>{const s=cst(c);return`<div style="margin-top:18px"><div class="head" style="margin:0"><span>${esc(c.t)}</span><span class="lab">${Math.round(s.pct)}%</span></div><div class="bar"><i style="width:${s.pct}%"></i></div><p class="lab">${s.done}/${s.n} done, ${fh(s.rem)} left. ${eta(s.rem)}</p></div>`}).join(''):'<p class="m">Add a course to see its progress.</p>'}</section>
   <section class="sec"><div class="head"><h2>Weekdays</h2><span class="lab">Average watch time</span></div><div class="wk">${wa.map((v,i)=>`<div class="${wm&&v===wm?'top':''}" title="${names[i]}: ${fh(v)}"><i style="height:${wm?v/wm*76:0}px"></i><span class="lab">${names[i][0]}</span></div>`).join('')}</div></section>
   ${rec?`<section class="sec"><h2>Where you stopped</h2><div class="list">${rec}</div></section>`:''}`}
-const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then tap again.','auth/operation-not-supported-in-this-environment':'This browser can’t sign in. Open the site in Chrome or Safari.','auth/network-request-failed':'You appear to be offline.'};
+const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/email-already-in-use':'That email already has an account. Tap Log in.','auth/weak-password':'Use a password of at least 6 characters.','auth/invalid-email':'Enter a valid email address.','auth/missing-password':'Enter a password.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then tap again.','auth/operation-not-supported-in-this-environment':'This browser can’t sign in. Open the site in Chrome or Safari.','auth/network-request-failed':'You appear to be offline.'};
 const STT={off:'Local only',connecting:'Connecting…',syncing:'Syncing…',synced:'Synced',error:'Sync error'};
 let dp=null,swReg=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -439,7 +440,7 @@ function account(){let h=null;try{h=JSON.parse(localStorage.getItem(K+'.acct'))}
   const me=`<div class="who"><span class="av">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">`:ini}</span><div><div>${esc(who?who.n||'Signed in':'Not signed in')}</div><div class="lab" style="text-transform:none">${esc(who?who.e||'':'Saved on this device only')}</div></div></div>`;
   const sync=!CFG_OK?`<p class="m sm" style="margin-top:14px">Sync is off. Put your Firebase config at the top of the script in index.html to sign in.</p>`:
     who?`<p class="lab" style="margin-top:14px">${STT[C.st]}</p>${C.st==='error'?`<p class="err">${esc(ERR[C.err]||C.err)}</p>`:''}<div class="ctl"><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="signout">Sign out</button></div>`:
-    `<p class="m sm" style="margin-top:14px">Sign in to keep your progress in step between laptop and phone.</p><div class="ctl"><button class="btn p" data-a="signin">Log in with Google</button><button class="btn" data-a="signin">Sign up with Google</button></div>${C.err?`<p class="err">${esc(ERR[C.err]||'Sign-in failed ('+C.err+')')}</p>`:''}`;
+    `<p class="m sm" style="margin-top:14px">Sign in to keep your progress in step between laptop and phone.</p><div class="ctl"><button class="btn p" data-a="signin">Log in with Google</button><button class="btn" data-a="signin">Sign up with Google</button><button class="btn" data-a="email">Use email and password</button></div>${C.err?`<p class="err">${esc(ERR[C.err]||'Sign-in failed ('+C.err+')')}</p>`:''}`;
   return me+sync+`<div class="ctl"><button class="btn" data-a="pickAv">${own?'Change':'Add'} photo</button>${own?'<button class="btn" data-a="clrAv">Remove photo</button>':''}</div>`}
 function vSettings(){const s=S.set,sec=(t,b)=>`<section class="sec"><h2>${t}</h2>${b}</section>`;
   return`<div class="set"><h1 class="title">Settings</h1>
@@ -482,7 +483,7 @@ const A={
   delc:async d=>{const c=S.c.find(x=>x.id===d.c);if(!c||!await confirmBox('Remove “'+esc(c.t)+'”?','Your watch history stays in Insights.','Remove',1))return;S.c=S.c.filter(x=>x!==c);S.x.push(c.id);if(cur&&cur.c===c.id){cur=null;const L=latest();if(L){cur=L;open(L.v,false)}else{pc();yp&&yp.stopVideo()}}ac=null;S.u=Date.now();save(1);render()},
   range:d=>{rng=+d.n;render()},
   look:d=>{S.set[d.k]=d.k==='rate'?+d.v:d.v;if(d.k==='rate'&&yp&&yp.setPlaybackRate)yp.setPlaybackRate(S.set.rate);look();touchSet();render()},
-  signin:signIn,signout:async()=>{try{await C.fb.u.signOut(C.fb.auth)}catch(e){}localStorage.removeItem(K+'.acct');toast('Signed out — data stays on this device');render()},
+  signin:signIn,email:emailAuth,signout:async()=>{try{await C.fb.u.signOut(C.fb.auth)}catch(e){}localStorage.removeItem(K+'.acct');toast('Signed out — data stays on this device');render()},
   sync:()=>{dirty=1;push();toast('Syncing…')},
   export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='uplift-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
   import:()=>$('#imp').click(),
@@ -540,6 +541,15 @@ async function signIn(){if(!CFG_OK){toast('Add your Firebase config first');retu
   const f=C.fb,pr=new f.u.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});C.err='';toast('Opening Google…');
   try{await f.u.signInWithPopup(f.auth,pr)}   /* must be the first thing awaited after the tap */
   catch(e){if(e.code==='auth/cancelled-popup-request')return;const c=e.code||'network';setSt('error',c);toast(ERR[c]||'Sign-in failed ('+c+')')}}
+/* email and password: plain requests, no popup window */
+async function emailAuth(){if(!CFG_OK){toast('Add your Firebase config first');return}
+  if(!C.fb){toast(navigator.onLine?'Sign-in is still loading. Try again in a few seconds.':'You appear to be offline.');boot();return}
+  const read=m=>o=>({m,e:o.querySelector('#em').value.trim(),p:o.querySelector('#pw').value});
+  const v=await dlg('Email sign-in','<div class="stack" style="margin:14px 0"><input type="email" id="em" aria-label="Email" placeholder="Email" autocomplete="email"><input type="password" id="pw" aria-label="Password" placeholder="Password, 6 characters or more" autocomplete="current-password"></div>',[{l:'Cancel',v:null},{l:'Forgot password',f:read('reset')},{l:'Sign up',f:read('up')},{l:'Log in',p:1,f:read('in')}]);
+  if(!v)return;const f=C.fb;C.err='';
+  try{if(v.m==='reset'){await f.u.sendPasswordResetEmail(f.auth,v.e);toast('If that email has an account, a reset link is on its way.')}
+    else{toast(v.m==='up'?'Creating your account…':'Logging in…');await (v.m==='up'?f.u.createUserWithEmailAndPassword:f.u.signInWithEmailAndPassword)(f.auth,v.e,v.p);toast('Signed in')}}
+  catch(e){const c=e.code||'network';setSt('error',c);toast(ERR[c]||'Sign-in failed ('+c+')')}}
 addEventListener('online',()=>{boot();push()});
 
 /* ---------- PWA update notice ---------- */
