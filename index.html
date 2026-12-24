@@ -427,7 +427,7 @@ function vInsights(){const ds=days(rng),vals=ds.map(d=>S.l[dk(d)]||0),tot=vals.r
   ${S.c.length?S.c.map(c=>{const s=cst(c);return`<div style="margin-top:18px"><div class="head" style="margin:0"><span>${esc(c.t)}</span><span class="lab">${Math.round(s.pct)}%</span></div><div class="bar"><i style="width:${s.pct}%"></i></div><p class="lab">${s.done}/${s.n} done, ${fh(s.rem)} left. ${eta(s.rem)}</p></div>`}).join(''):'<p class="m">Add a course to see its progress.</p>'}</section>
   <section class="sec"><div class="head"><h2>Weekdays</h2><span class="lab">Average watch time</span></div><div class="wk">${wa.map((v,i)=>`<div class="${wm&&v===wm?'top':''}" title="${names[i]}: ${fh(v)}"><i style="height:${wm?v/wm*76:0}px"></i><span class="lab">${names[i][0]}</span></div>`).join('')}</div></section>
   ${rec?`<section class="sec"><h2>Where you stopped</h2><div class="list">${rec}</div></section>`:''}`}
-const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/network-request-failed':'You appear to be offline.'};
+const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then tap again.','auth/operation-not-supported-in-this-environment':'This browser can’t sign in. Open the site in Chrome or Safari.','auth/network-request-failed':'You appear to be offline.'};
 const STT={off:'Local only',connecting:'Connecting…',syncing:'Syncing…',synced:'Synced',error:'Sync error'};
 let dp=null,swReg=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -463,7 +463,7 @@ function navUp(){$('#nav').innerHTML=NAV.map(t=>`<button class="mono" data-a="ta
 
 /* ---------- welcome screen: shown once, to people with no account and no courses ---------- */
 function closeWel(){$('#welcome').hidden=true;document.querySelector('.app').inert=false}
-function openWel(){$('#welcome').hidden=false;document.querySelector('.app').inert=true;if(CFG_OK&&navigator.onLine)sdk().catch(()=>{})}
+function openWel(){$('#welcome').hidden=false;document.querySelector('.app').inert=true}
 
 /* ---------- actions ---------- */
 const A={
@@ -521,10 +521,12 @@ function merge(a,b){const o=JSON.parse(JSON.stringify(a));b=norm(b);let up=0;if(
   for(const k in b.l)if(b.l[k]>(o.l[k]||0))o.l[k]=b.l[k];for(const k in a.l)if(a.l[k]>(b.l[k]||0))up=1;
   if(b.u>a.u){o.set=b.set;o.u=b.u}else if(b.u<a.u)up=1;return{s:o,up}}
 function setSt(s,e){C.st=s;C.err=e||'';$('#welmsg').textContent=C.err?ERR[C.err]||'Sign-in failed ('+C.err+')':'';if(tab==='settings'&&!typing())render();else hd()}
-async function sdk(){if(C.fb)return C.fb;const m=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]),app=m[0].initializeApp(FB_CONFIG);return C.fb={u:m[1],f:m[2],auth:m[1].getAuth(app),db:m[2].getFirestore(app)}}
+let sdkP=null;
+function sdk(){return sdkP||(sdkP=loadSdk().catch(e=>{sdkP=null;throw e}))}
+async function loadSdk(){const m=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]),app=m[0].initializeApp(FB_CONFIG);return C.fb={u:m[1],f:m[2],auth:m[1].getAuth(app),db:m[2].getFirestore(app)}}
 async function boot(){if(!CFG_OK||!navigator.onLine||C.booted)return;C.booted=1;try{setSt('connecting');const f=await sdk();f.u.getRedirectResult(f.auth).catch(e=>setSt('error',e.code));
   f.u.onAuthStateChanged(f.auth,u=>{if(C.unsub){C.unsub();C.unsub=null}C.user=u;if(!u){localStorage.removeItem(K+'.acct');setSt('off');return}
-    localStorage.setItem(K+'.acct',JSON.stringify({n:u.displayName,e:u.email,p:u.photoURL}));C.first=1;lss('redir',null);closeWel();setSt('syncing');
+    localStorage.setItem(K+'.acct',JSON.stringify({n:u.displayName,e:u.email,p:u.photoURL}));C.first=1;closeWel();setSt('syncing');
     C.unsub=f.f.onSnapshot(f.f.doc(f.db,'users',u.uid),onSnap,e=>setSt('error',e.code))},e=>setSt('error',e.code))}catch(e){C.booted=0;setSt('error',e.code||'network')}}
 function onSnap(s){if(s.metadata.hasPendingWrites)return;pfIn(s);
   if(s.exists()){let r;try{r=JSON.parse(s.data().state)}catch(e){return setSt('error','bad-data')}const bp=cur&&S.p[cur.v]?S.p[cur.v].p:0,m=merge(S,r);S=m.s;persist();look();if(m.up)dirty=1;
@@ -534,9 +536,10 @@ function onSnap(s){if(s.metadata.hasPendingWrites)return;pfIn(s);
 async function push(){clearTimeout(pt);pt=0;if(!dirty||!C.user||!C.fb)return;dirty=0;setSt('syncing');
   try{await C.fb.f.setDoc(C.fb.f.doc(C.fb.db,'users',C.user.uid),{state:JSON.stringify(S),u:Date.now(),pf:pfPay()});setSt('synced')}catch(e){dirty=1;setSt('error',e.code||'network')}}
 async function signIn(){if(!CFG_OK){toast('Add your Firebase config first');return}
-  try{C.err='';await boot();const f=await sdk(),p=new f.u.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-    try{await f.u.signInWithPopup(f.auth,p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){lss('redir',1);await f.u.signInWithRedirect(f.auth,p)}else throw e}}
-  catch(e){if(e.code!=='auth/cancelled-popup-request')setSt('error',e.code||'network')}}
+  if(!C.fb){toast(navigator.onLine?'Sign-in is still loading. Tap again in a few seconds.':'You appear to be offline.');boot();return}
+  const f=C.fb,pr=new f.u.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});C.err='';toast('Opening Google…');
+  try{await f.u.signInWithPopup(f.auth,pr)}   /* must be the first thing awaited after the tap */
+  catch(e){if(e.code==='auth/cancelled-popup-request')return;const c=e.code||'network';setSt('error',c);toast(ERR[c]||'Sign-in failed ('+c+')')}}
 addEventListener('online',()=>{boot();push()});
 
 /* ---------- PWA update notice ---------- */
@@ -548,8 +551,8 @@ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){const had=!
 /* ---------- start ---------- */
 look();{const L=latest();if(L){cur=L;ac=L.c}}pc();render();
 if(cur)loadYT().then(()=>open(cur.v,false));
-if(localStorage.getItem(K+'.acct')||lsg('redir')){lss('redir',null);boot()}
-else if(!S.c.length&&!lsg('welcomed'))openWel();
+lss('redir',null);boot();
+if(!localStorage.getItem(K+'.acct')&&!S.c.length&&!lsg('welcomed'))openWel();
 </script>
 </body>
 </html>
