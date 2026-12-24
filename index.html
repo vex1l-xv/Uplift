@@ -120,20 +120,55 @@ html[data-style=glass].lm-bg #bgm{background:linear-gradient(rgba(var(--prim-rgb
 .nav-av{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
 
 /* ---- own player UI over the YouTube engine ---- */
-.vid iframe{pointer-events:none}.pl{z-index:2;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.pl-hit{position:absolute;inset:0}
-.pl-top{position:absolute;left:0;right:0;top:0;padding:14px 16px;background:linear-gradient(#000a,transparent);font-weight:600;display:none;pointer-events:none;transition:opacity .2s}
-.vid:fullscreen .pl-top,.vid.pfs .pl-top{display:block}
-.pl-bar{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 6px;background:linear-gradient(transparent,#000c);transition:opacity .2s;pointer-events:none}.pl-bar>*{pointer-events:auto}
+.vid iframe{pointer-events:none}
+.pl{z-index:2;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--ease:cubic-bezier(.22,1,.36,1)}
+.pl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pl-hit{position:absolute;inset:0;touch-action:manipulation}
+.pl-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0009,#0003 28%,#0003 60%,#000c)}
+.pl-top{position:absolute;left:0;right:0;top:0;padding:14px 16px;font-weight:600;display:none;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vid:fullscreen .pl-top,.vid.pfs .pl-top{display:block;padding-top:calc(14px + env(safe-area-inset-top))}
+.pl-mid{position:absolute;left:0;right:0;top:50%;margin-top:-34px;height:68px;display:flex;align-items:center;justify-content:center;gap:clamp(22px,9%,64px);pointer-events:none}
+.pl-mid button{pointer-events:auto;position:relative;display:grid;place-items:center;border:0;border-radius:50%;background:#0006;color:#fff;padding:0;width:48px;height:48px;transition:transform .35s var(--ease),background .2s}
+.pl-mid .pl-big{width:68px;height:68px}
+.pl button:active{transform:scale(.86);transition-duration:.08s}
+.pl-mid .ic{width:30px;height:30px}.pl-mid text{fill:#fff;stroke:none;font:700 7.5px system-ui,sans-serif}
+.pl-ico{display:grid;place-items:center}.pl-ico .ic{grid-area:1/1;transition:opacity .22s,transform .45s var(--ease)}
+.pl-ico .ic:first-child{fill:currentColor}.pl-ico .ic:last-child{stroke-width:3.2;opacity:0;transform:scale(.4) rotate(-90deg)}
+.pl.play .pl-ico .ic:first-child{opacity:0;transform:scale(.4) rotate(90deg)}.pl.play .pl-ico .ic:last-child{opacity:1;transform:none}
+.pl-big .ic{width:32px;height:32px}
+.pl-bar{position:absolute;left:0;right:0;bottom:0;padding:0 12px 4px}
+.vid:fullscreen .pl-bar,.vid.pfs .pl-bar{padding:0 max(18px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .pl-row{display:flex;align-items:center;gap:2px;font-size:13px}
-.pl-row button,.pl-big{background:none;border:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;border-radius:99px;font-size:12px;font-weight:600}
+.pl-row button{background:none;border:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:99px;font-size:12px;font-weight:600;transition:transform .35s var(--ease)}
+.pl-row #plcc span,.pl-row #plcc{letter-spacing:.04em}#plcc{position:relative;opacity:.6}#plcc[aria-pressed=true]{opacity:1}#plcc::after{content:'';position:absolute;left:11px;right:11px;bottom:7px;height:2px;border-radius:2px;background:var(--primary);transform:scaleX(0);transition:transform .3s var(--ease)}#plcc[aria-pressed=true]::after{transform:scaleX(1)}
 .pl-row .sp{flex:1}.pl-row #pltime{margin-left:6px}
-.pl-big{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:60px;height:60px;background:#0009;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.pl-big .ic{width:30px;height:30px;fill:#fff}
-#plseek{width:100%;display:block;accent-color:var(--primary);margin:0 0 2px;height:22px;background:none}
-.pl.hide .pl-bar,.pl.hide .pl-top{opacity:0;pointer-events:none}.pl.hide{cursor:none}.pl.play .pl-big{display:none}
+/* timeline: only transforms move, so it stays on the GPU */
+#plseek{position:relative;height:28px;cursor:pointer;touch-action:none;outline-offset:0}
+.pl-track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:9px;background:#ffffff40;overflow:hidden;transition:transform .25s var(--ease)}
+.pl-track i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0)}
+#plbuf{background:#ffffff55;transition:transform .5s linear}#plfill{background:var(--primary)}
+.pl-knob{position:absolute;left:0;right:0;top:14px;height:0;pointer-events:none}
+.pl-knob b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--primary);box-shadow:0 1px 6px #0008;transition:transform .3s var(--ease)}
+#plseek:hover .pl-track,.pl.scrub .pl-track{transform:scaleY(1.9)}#plseek:hover .pl-knob b{transform:scale(1.25)}.pl.scrub .pl-knob b{transform:scale(1.7)}
+.pl-tip{position:absolute;bottom:30px;left:0;transform:translateX(-50%) translateY(6px) scale(.9);padding:4px 10px;border-radius:10px;background:#000d;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s,transform .25s var(--ease)}
+.pl.scrub .pl-tip{opacity:1;transform:translateX(-50%)}
+/* fade in and out */
+.pl-shade,.pl-top,.pl-mid,.pl-bar{transition:opacity .28s ease,transform .45s var(--ease),visibility 0s}
+.pl.hide .pl-shade,.pl.hide .pl-top,.pl.hide .pl-mid,.pl.hide .pl-bar{opacity:0;visibility:hidden;transition:opacity .4s ease,transform .45s var(--ease),visibility 0s .4s}
+.pl.hide .pl-bar{transform:translateY(10px)}.pl.hide .pl-top{transform:translateY(-10px)}.pl.hide .pl-mid{transform:scale(.92)}.pl.hide{cursor:none}
+.pl.arm button,.pl.arm #plseek,.pl.hide button,.pl.hide #plseek{pointer-events:none}
+.pl.scrub .pl-mid{opacity:0;visibility:hidden}
+/* double-tap ripple */
+.pl-rip{position:absolute;top:0;bottom:0;width:42%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#ffffff24;opacity:0;pointer-events:none;transition:opacity .35s;overflow:hidden}
+.pl-rip.l{left:0;border-radius:0 50% 50% 0}.pl-rip.r{right:0;border-radius:50% 0 0 50%}.pl-rip.on{opacity:1;transition-duration:.12s}
+.pl-rip em{font-style:normal;font-size:15px;letter-spacing:-2px}.pl-rip.on em{animation:nudge-r .45s var(--ease)}.pl-rip.l.on em{animation-name:nudge-l}
+@keyframes nudge-r{from{transform:translateX(-10px);opacity:0}}@keyframes nudge-l{from{transform:translateX(10px);opacity:0}}
+.pl-fast{position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);padding:5px 14px;border-radius:99px;background:#000b;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
+.pl-fast.on{opacity:1;transform:translate(-50%,0)}
 .pl-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#000e;font-size:14px;line-height:1.5;z-index:3}
-.pl-spin{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid #fff4;border-top-color:#fff;animation:spin 1s linear infinite;pointer-events:none}@keyframes spin{to{transform:rotate(360deg)}}
+.pl-spin{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:3px solid transparent;border-top-color:#fff;animation:spin .8s linear infinite;pointer-events:none}@keyframes spin{to{transform:rotate(360deg)}}
 .vid:fullscreen,.vid.pfs{border-radius:0;aspect-ratio:auto;width:100%;height:100%}.vid.pfs{position:fixed;inset:0;z-index:100}
+.vid.fsin{animation:fsin .4s cubic-bezier(.22,1,.36,1)}@keyframes fsin{from{opacity:0;transform:scale(.94)}}
 html.pfs-on #pcard{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:static!important;transform:none!important}
 </style>
 </head>
@@ -145,8 +180,9 @@ html.pfs-on #pcard{-webkit-backdrop-filter:none!important;backdrop-filter:none!i
 <main class="main"><div class="wrap">
 <header class="hd" id="hd"></header>
 <div class="board" id="bd">
-  <section class="card" id="pcard"><div class="vid" id="vid"><div id="yt"></div><div class="pl" id="pl"><div class="pl-hit" id="plhit"></div><div class="pl-top"><span id="pltitle"></span></div><div class="pl-spin" id="plspin" hidden></div><button class="pl-big" id="plbig" data-a="pp" aria-label="Play"></button><div class="pl-msg" id="plmsg" hidden></div>
-<div class="pl-bar"><input type="range" id="plseek" min="0" max="1000" value="0" aria-label="Seek"><div class="pl-row"><button id="plpp" data-a="pp" aria-label="Play or pause"></button><button data-a="skip" data-n="-10" aria-label="Back 10 seconds">&#8634;10</button><button data-a="skip" data-n="10" aria-label="Forward 10 seconds">10&#8635;</button><span id="pltime">0:00 / 0:00</span><span class="sp"></span><button id="plrate" data-a="rate" aria-label="Speed">1×</button><button id="plfs" data-a="fs" aria-label="Fullscreen"></button></div></div></div></div><div id="pinfo"></div></section>
+  <section class="card" id="pcard"><div class="vid" id="vid"><div id="yt"></div><div class="pl" id="pl"><div class="pl-hit" id="plhit"></div><div class="pl-shade"></div><div class="pl-rip l" id="plripl"><em>&#9664;&#9664;&#9664;</em><span></span></div><div class="pl-rip r" id="plripr"><em>&#9654;&#9654;&#9654;</em><span></span></div><div class="pl-fast" id="plfast">2× speed &#9654;&#9654;</div><div class="pl-top"><span id="pltitle"></span></div><div class="pl-spin" id="plspin" hidden></div>
+<div class="pl-mid"><button data-a="skip" data-n="-10" aria-label="Back 10 seconds" id="plback"></button><button class="pl-big" id="plbig" data-a="pp" aria-label="Play or pause"></button><button data-a="skip" data-n="10" aria-label="Forward 10 seconds" id="plfwd"></button></div><div class="pl-msg" id="plmsg" hidden></div>
+<div class="pl-bar"><div id="plseek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl-track"><i id="plbuf"></i><i id="plfill"></i></div><div class="pl-knob" id="plknob"><b></b></div><span class="pl-tip" id="pltip">0:00</span></div><div class="pl-row"><button id="plpp" data-a="pp" aria-label="Play or pause"></button><span id="pltime">0:00 / 0:00</span><span class="sp"></span><button id="plcc" data-a="cc" aria-label="Captions" aria-pressed="false">CC</button><button id="plrate" data-a="rate" aria-label="Speed">1×</button><button id="plfs" data-a="fs" aria-label="Fullscreen"></button></div></div></div></div><div id="pinfo"></div></section>
   <div id="v"></div>
 </div>
 </div></main>
@@ -172,7 +208,7 @@ const TZ={s:.92,m:1,l:1.12,xl:1.25},SIZES=['s','m','l','xl'],FONTS=[['system','S
 const ACCS=[['#3cc4b1','Teal'],['#5b8cff','Blue'],['#9a7cff','Violet'],['#ff6fa5','Pink'],['#e0526a','Crimson'],['#ff8a3d','Orange'],['#f5b73d','Amber'],['#8ee05a','Lime']];
 
 /* ---------- state: courses c, per-video progress p, daily seconds l, deleted-course ids x, settings set ---------- */
-const DEF=()=>({c:[],p:{},l:{},x:[],u:0,e:0,set:{theme:'oled',style:'glass',radius:'default',accent:'',goal:30,auto:1,rate:1,size:'m',font:'system',head:'minimal',bright:100,still:0,glassT:50,glassB:22,dim:45,grain:0,rew:3,done:92,minDay:1}});
+const DEF=()=>({c:[],p:{},l:{},x:[],u:0,e:0,set:{theme:'oled',style:'glass',radius:'default',accent:'',goal:30,auto:1,rate:1,size:'m',font:'system',head:'minimal',bright:100,still:0,glassT:50,glassB:22,dim:45,grain:0,rew:3,done:92,minDay:1,cc:0}});
 const T=()=>(S.set.minDay||1)*60;
 const norm=o=>{const d=DEF();o=o&&typeof o==='object'?o:{};['c','x'].forEach(k=>d[k]=Array.isArray(o[k])?o[k]:[]);['p','l'].forEach(k=>d[k]=o[k]&&typeof o[k]==='object'?o[k]:{});d.u=+o.u||0;d.e=+o.e||0;d.set=Object.assign(d.set,o.set);return d};
 let S;try{S=norm(JSON.parse(localStorage.getItem(K)))}catch(e){S=DEF()}
@@ -268,15 +304,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.qu
 /* ---------- YouTube player ---------- */
 const loadYT=()=>ytP||(ytP=new Promise(ok=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytP=null};document.head.appendChild(s)}));
 const rate=()=>S.set.rate||1;
-async function open(v,auto){const c=crs(v);if(!c)return;cur={c:c.id,v};ac=c.id;{const m=$('#plmsg');if(m)m.hidden=true}const p=S.p[v],st=p&&!p.done?Math.max(0,Math.floor(p.p)-S.set.rew):0;pc();
+async function open(v,auto){const c=crs(v);if(!c)return;cur={c:c.id,v};ac=c.id;pend=null;{const m=$('#plmsg');if(m)m.hidden=true}const p=S.p[v],st=p&&!p.done?Math.max(0,Math.floor(p.p)-S.set.rew):0;pc();
   await loadYT();const o={videoId:v,startSeconds:st};
-  if(!yp)yp=new YT.Player('yt',{width:'100%',height:'100%',videoId:v,playerVars:Object.assign({start:st,autoplay:auto?1:0,playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0},/^https?:$/.test(location.protocol)?{origin:location.origin}:{}),events:{onReady:plUI,onStateChange:sc,onError:plErr}});
+  if(!yp)yp=new YT.Player('yt',{width:'100%',height:'100%',videoId:v,playerVars:Object.assign({start:st,autoplay:auto?1:0,playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:S.set.cc?1:0},/^https?:$/.test(location.protocol)?{origin:location.origin}:{}),events:{onReady:plUI,onApiChange:ccTrack,onStateChange:sc,onError:plErr}});
   else if(auto)yp.loadVideoById(o);else yp.cueVideoById(o)}
 const ps=()=>yp&&yp.getPlayerState?yp.getPlayerState():-1;
+/* ---------- captions: YouTube draws them, we only switch its captions module on or off ---------- */
+let ccCheck=0;
+const ccList=()=>{try{return yp.getOption('captions','tracklist')||[]}catch(e){return[]}};
+function ccTrack(){if(!S.set.cc)return;try{const on=yp.getOption('captions','track'),l=ccList();if(l.length&&!(on&&on.languageCode))yp.setOption('captions','track',l.find(t=>/^en/.test(t.languageCode))||l[0])}catch(e){}}
+function ccApply(){if(!yp||!yp.loadModule)return;try{if(S.set.cc){yp.loadModule('captions');ccTrack()}else yp.unloadModule('captions')}catch(e){}}
 function snap(){if(!yp||!cur||!yp.getCurrentTime||ps()<0)return;const p=prog(cur.v),t=yp.getCurrentTime(),d=yp.getDuration();if(t>0||p.p>0){p.p=t}if(d)p.d=d;p.u=Date.now()}
 function nxt(dir){const c=S.c.find(x=>x.id===(cur&&cur.c));if(!c)return null;const i=c.v.findIndex(v=>v.id===cur.v)+dir;return c.v[i]?c.v[i].id:null}
 function sc0(e){const s=e.data;
-  if(s===1){if(yp.getPlaybackRate()!==rate())yp.setPlaybackRate(rate());const d=yp.getDuration();if(d)prog(cur.v).d=d;pc()}
+  if(s===1){ccApply();if(!hold&&yp.getPlaybackRate()!==rate())yp.setPlaybackRate(rate());const d=yp.getDuration();if(d)prog(cur.v).d=d;pc()}
   if(s===2||s===0){snap();if(s===0){const p=prog(cur.v);p.done=1;p.p=p.d||p.p;p.u=Date.now();if(S.set.auto){const n=nxt(1);if(n)open(n,true)}}save(1);pc();soft(1)}}
 setInterval(()=>{if(!cur||ps()!==1)return;const p=prog(cur.v),t=yp.getCurrentTime(),d=yp.getDuration(),k=today();p.p=t;if(d)p.d=d;p.u=Date.now();p.w=(p.w||0)+1;S.l[k]=(S.l[k]||0)+1;if(d&&t/d>S.set.done/100)p.done=1;tk++;if(tk%5===0)persist(),dirty=1,!pt&&(pt=setTimeout(push,20000));tickUI();if(tk%10===0)soft()},1000);
 const hideSave=()=>{snap();persist();dirty=1;push()};
@@ -290,29 +331,80 @@ function pc0(){const el=$('#pinfo');if(!cur){el.innerHTML='<p class="m mt">Add a
 
 
 /* ---------- own player UI (YouTube is only the hidden playback engine) ---------- */
-const VID=()=>$('#vid'),PL=()=>$('#pl');let plHide=0,drag=null,tapT=0;
+const VID=()=>$('#vid'),PL=()=>$('#pl');let plHide=0,armT=0,spinT=0,drag=null,playing=false,hold=false,pend=null,pendAt=0,raf=0,shown=0,base=0,baseAt=0,lastRaw=-1,lastSeek=0,clockV=null;
 const isFS=()=>document.fullscreenElement===VID()||document.webkitFullscreenElement===VID()||VID().classList.contains('pfs');
-function plShow(){const p=PL();p.classList.remove('hide');clearTimeout(plHide);if(ps()===1&&drag===null)plHide=setTimeout(()=>p.classList.add('hide'),3000)}
-function plUI(){const p=PL(),s=ps(),on=s===1;p.classList.toggle('play',on);$('#plspin').hidden=s!==3;$('#plpp').innerHTML=ic(on?'pause':'play');$('#plbig').innerHTML=ic('play');$('#plrate').textContent=rate()+'×';$('#plfs').innerHTML=ic(isFS()?'fsx':'fs');
-  const c=cur&&crs(cur.v),v=c&&c.v.find(x=>x.id===cur.v);$('#pltitle').textContent=v?v.t:'';plShow()}
+const hidden=()=>PL().classList.contains('hide');
+function plTimer(){clearTimeout(plHide);if(playing&&drag===null)plHide=setTimeout(plOff,2600)}
+function plOff(){clearTimeout(plHide);PL().classList.add('hide')}
+/* arm = controls ignore touches for a moment after appearing, so the tap that revealed them can never press one */
+function plShow(){const p=PL();if(p.classList.contains('hide')){p.classList.remove('hide');p.classList.add('arm');clearTimeout(armT);armT=setTimeout(()=>p.classList.remove('arm'),350)}paint();loop();plTimer()}
+{const two=`<span class="pl-ico">${ic('play')}${ic('pause')}</span>`,ten=(a,b)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${a}"/><path d="${b}"/><text x="12" y="16" text-anchor="middle">10</text></svg>`;
+  $('#plbig').innerHTML=two;$('#plpp').innerHTML=two;$('#plback').innerHTML=ten('M4.5 8.5A8.5 8.5 0 1 0 12 4','M12 1.5 9 4l3 2.5');$('#plfwd').innerHTML=ten('M19.5 8.5A8.5 8.5 0 1 1 12 4','m12 1.5 3 2.5-3 2.5')}
+function setPlaying(on){if(on===playing)return;playing=on;PL().classList.toggle('play',on);if(on){plTimer();loop()}else plShow()}
+function plUI(){const s=ps();if(s===1)setPlaying(true);else if(s!==3)setPlaying(false);
+  if(s!==3){clearTimeout(spinT);spinT=0;$('#plspin').hidden=true}else if(!spinT)spinT=setTimeout(()=>$('#plspin').hidden=false,300);
+  $('#plrate').textContent=rate()+'×';$('#plcc').setAttribute('aria-pressed',!!S.set.cc);const f=$('#plfs'),fi=isFS()?'fsx':'fs';if(f.dataset.i!==fi){f.dataset.i=fi;f.innerHTML=ic(fi)}
+  const c=cur&&crs(cur.v),v=c&&c.v.find(x=>x.id===cur.v);$('#pltitle').textContent=v?v.t:''}
 function pc(){pc0();plUI()}
 function sc(e){sc0(e);const m=$('#plmsg');if(m)m.hidden=true;plUI()}
 function plErr(e){const c=e.data,m=$('#plmsg'),local=!/^https?:$/.test(location.protocol)||location.origin==='null';
   m.textContent=local||c===153||c===152?'YouTube won’t play inside a page that has no https address (error '+c+'). Open Uplift from your GitHub Pages link, not from a file or a preview, and the video plays right here.':c===101||c===150?'The owner of this video doesn’t allow it to play outside YouTube. Pick another video.':c===100?'This video is private or was removed.':'YouTube couldn’t play this video (error '+c+').';m.hidden=false}
-setInterval(()=>{if(!yp||!yp.getCurrentTime||!cur)return;const t=yp.getCurrentTime()||0,d=yp.getDuration()||(S.p[cur.v]&&S.p[cur.v].d)||0;if(drag===null)$('#plseek').value=d?Math.round(t/d*1000):0;$('#pltime').textContent=fm(drag!==null?drag*d/1000:t)+' / '+fm(d)},250);
-$('#plseek').addEventListener('input',e=>{drag=+e.target.value;clearTimeout(plHide);PL().classList.remove('hide')});
-$('#plseek').addEventListener('change',e=>{const d=yp&&yp.getDuration&&yp.getDuration();if(d){yp.seekTo(+e.target.value*d/1000,true);setTimeout(snap,300)}drag=null;plShow()});
-$('#pl').addEventListener('mousemove',plShow);
-$('#plhit').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
-  if(tapT){clearTimeout(tapT);tapT=0;if(x<.33)A.skip({n:-10});else if(x>.67)A.skip({n:10});else fsToggle();return}
-  tapT=setTimeout(()=>{tapT=0;PL().classList.contains('hide')?plShow():A.pp()},260)});
+
+/* ----- clock: YouTube reports time in coarse steps, so fill the gaps between them for a gliding timeline ----- */
+const dur=()=>(yp&&yp.getDuration&&yp.getDuration())||(cur&&S.p[cur.v]&&S.p[cur.v].d)||0;
+function now(){const t=performance.now(),id=cur&&cur.v;if(id!==clockV){clockV=id;pend=null;lastRaw=-1;shown=0}
+  const raw=(yp&&yp.getCurrentTime&&yp.getCurrentTime())||0;
+  if(pend!==null){if((t-pendAt>250&&Math.abs(raw-pend)<1.5)||t-pendAt>1500){pend=null;lastRaw=-1;shown=raw}else return shown=pend}
+  if(raw!==lastRaw){lastRaw=raw;base=raw;baseAt=t}
+  let x=raw;if(ps()===1){x=base+Math.min(.6,(t-baseAt)/1000)*((yp.getPlaybackRate&&yp.getPlaybackRate())||1);if(x<shown&&shown-x<.6)x=shown}
+  return shown=x}
+const put=(el,k,v)=>{if(el[k]!==v)el[k]=v};
+function paint(){if(!yp||!yp.getCurrentTime||!cur)return;const d=dur(),t=drag!==null?drag*d:now(),f=d?Math.min(1,t/d):0;
+  $('#plfill').style.transform='scaleX('+f+')';$('#plknob').style.transform='translateX('+f*100+'%)';
+  $('#plbuf').style.transform='scaleX('+((yp.getVideoLoadedFraction&&yp.getVideoLoadedFraction())||0)+')';
+  put($('#pltime'),'textContent',fm(t)+' / '+fm(d));const s=$('#plseek');s.setAttribute('aria-valuenow',Math.round(f*100));s.setAttribute('aria-valuetext',fm(t)+' of '+fm(d));
+  if(drag!==null){const tip=$('#pltip'),w=s.offsetWidth;put(tip,'textContent',fm(t));tip.style.left=Math.max(26,Math.min(w-26,f*w))+'px'}}
+function loop(){if(!raf)raf=requestAnimationFrame(function step(){paint();raf=(drag!==null||(playing&&!hidden()&&!document.hidden&&tab==='learn'))?requestAnimationFrame(step):0})}
+setInterval(()=>{if(!raf&&!hidden())paint()},250);
+
+/* ----- timeline scrubbing ----- */
+{const s=$('#plseek'),frac=e=>{const r=s.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+  const end=commit=>{if(drag===null)return;const d=dur();if(commit&&d&&yp.seekTo){pend=shown=drag*d;pendAt=performance.now();yp.seekTo(pend,true);setTimeout(snap,300)}drag=null;PL().classList.remove('scrub');paint();plTimer();loop()};
+  s.addEventListener('pointerdown',e=>{if(!yp||!yp.seekTo||!dur()||e.button>0)return;e.preventDefault();s.setPointerCapture(e.pointerId);drag=frac(e);clearTimeout(plHide);PL().classList.add('scrub');paint();loop()});
+  s.addEventListener('pointermove',e=>{if(drag===null)return;drag=frac(e);const t=performance.now(),st=ps();if(t-lastSeek>200&&st>0&&st<4){lastSeek=t;yp.seekTo(drag*dur(),false)}});
+  s.addEventListener('pointerup',()=>end(true));s.addEventListener('pointercancel',()=>end(false))}
+
+/* ----- gestures: tap = show/hide controls (never pauses), double-tap = seek / fullscreen, hold = 2x ----- */
+let last={t:0,z:9,vis:true},combo={z:0,t:0},total={n:0,t:0},down=null,holdT=0;
+function flash(n){const el=$(n<0?'#plripl':'#plripr'),other=$(n<0?'#plripr':'#plripl'),t=performance.now();
+  total={n:t-total.t<800&&total.n*n>0?total.n+n:n,t};other.classList.remove('on');
+  el.querySelector('span').textContent=Math.abs(total.n)+' seconds';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  clearTimeout(el.off);el.off=setTimeout(()=>el.classList.remove('on'),650)}
+function release(){clearTimeout(holdT);down=null;if(!hold)return false;hold=false;$('#plfast').classList.remove('on');if(yp&&yp.setPlaybackRate)yp.setPlaybackRate(rate());return true}
+function tap(z){const t=performance.now();
+  if(z&&combo.z===z&&t-combo.t<700){combo.t=t;A.skip({n:z*10});return}
+  if(t-last.t<300&&z===last.z){last.t=0;last.vis?plShow():plOff();
+    if(z){combo={z,t};A.skip({n:z*10})}else fsToggle();return}
+  combo.z=0;last={t,z,vis:!hidden()};hidden()?plShow():plOff()}
+{const h=$('#plhit');
+  h.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0)return;release();down={x:e.clientX,y:e.clientY};
+    holdT=setTimeout(()=>{if(!down||!playing||!yp.setPlaybackRate)return;hold=true;yp.setPlaybackRate(2);$('#plfast').classList.add('on');plOff()},450)});
+  h.addEventListener('pointermove',e=>{if(down&&!hold&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)release()});
+  h.addEventListener('pointerup',e=>{if(!down)return;if(release())return;const r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;tap(x<.35?-1:x>.65?1:0)});
+  h.addEventListener('pointercancel',release);h.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',release)}
+$('#pl').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!hold)plShow()});
+$('#pl').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&playing&&drag===null)plOff()});
+$('#pl').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))plShow()});
+$('#pl').addEventListener('click',e=>{if(e.target.closest('button'))plTimer()});
+
 async function fsToggle(){const el=VID();
   if(isFS()){if(el.classList.contains('pfs')){el.classList.remove('pfs');document.documentElement.classList.remove('pfs-on')}else{try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}try{screen.orientation.unlock()}catch(e){}}
   else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el);try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){el.classList.add('pfs');document.documentElement.classList.add('pfs-on')}}
-  setTimeout(plUI,120)}
+  el.classList.remove('fsin');void el.offsetWidth;el.classList.add('fsin');setTimeout(()=>el.classList.remove('fsin'),450);
+  setTimeout(()=>{plUI();paint()},120)}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement){try{screen.orientation.unlock()}catch(e){}}plUI()}));
 document.addEventListener('keydown',e=>{if(typing()||e.ctrlKey||e.metaKey||e.altKey||(tab!=='learn'&&!isFS()))return;const k=e.key,btn=document.activeElement&&document.activeElement.tagName==='BUTTON';
-  if((k===' '||k==='k')&&!btn){e.preventDefault();A.pp()}else if(k==='ArrowLeft'||k==='j')A.skip({n:-10});else if(k==='ArrowRight'||k==='l')A.skip({n:10});else if(k==='f')fsToggle();else if(k==='Escape'&&VID().classList.contains('pfs'))fsToggle()});
+  if((k===' '||k==='k')&&!btn){e.preventDefault();A.pp()}else if(k==='ArrowLeft'||k==='j'){e.preventDefault();A.skip({n:-10})}else if(k==='ArrowRight'||k==='l'){e.preventDefault();A.skip({n:10})}else if(k==='f')fsToggle();else if(k==='c')A.cc();else if(k==='Escape'&&VID().classList.contains('pfs'))fsToggle()});
 
 /* ---------- import courses (playlist or videos) ---------- */
 function plIds(id){return loadYT().then(()=>new Promise((ok,no)=>{const h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px;width:240px;height:135px';h.innerHTML='<div id="hp"></div>';document.body.appendChild(h);let n=0,done=0,pl;const fin=(f,v)=>{if(done)return;done=1;try{pl.destroy()}catch(e){}h.remove();f(v)};
@@ -401,11 +493,14 @@ function navUp(){const n=$('#nav');n.querySelectorAll('button').forEach(b=>b.rem
 
 /* ---------- actions ---------- */
 const A={
-  fs:()=>fsToggle(),skip:d=>{if(!yp||!cur||!yp.getCurrentTime)return;const D=yp.getDuration()||1e9;yp.seekTo(Math.max(0,Math.min(D-1,yp.getCurrentTime()+ +d.n)),true);plShow();setTimeout(snap,300)},
+  fs:()=>fsToggle(),skip:d=>{if(!yp||!cur||!yp.getCurrentTime)return;const n=+d.n,D=dur()||1e9,from=pend!==null&&clockV===cur.v?pend:yp.getCurrentTime();
+    clockV=cur.v;pend=shown=Math.max(0,Math.min(D-1,from+n));pendAt=performance.now();yp.seekTo(pend,true);flash(n);paint();if(!hidden())plTimer();setTimeout(snap,300)},
   tab:d=>{tab=d.t;render();scrollTo(0,0)},
   open:d=>{open(d.v,true);render()},
   openc:d=>{ac=d.c;const c=S.c.find(x=>x.id===d.c),p=c&&(c.v.find(v=>S.p[v.id]&&S.p[v.id].u&&!S.p[v.id].done)||c.v.find(v=>!(S.p[v.id]&&S.p[v.id].done))||c.v[0]);tab='learn';if(p)open(p.id,false);render()},
-  pp:()=>{if(!yp||!cur)return;ps()===1?yp.pauseVideo():yp.playVideo();setTimeout(pc,300)},
+  cc:()=>{S.set.cc=S.set.cc?0:1;touchSet();ccApply();plUI();toast(S.set.cc?'Captions on':'Captions off');clearTimeout(ccCheck);
+    if(S.set.cc)ccCheck=setTimeout(()=>{if(S.set.cc&&ps()===1&&!ccList().length)toast('No captions found for this video')},3000)},
+  pp:()=>{if(!yp||!cur||!yp.playVideo)return;const on=!playing;on?yp.playVideo():yp.pauseVideo();setPlaying(on);setTimeout(pc,600)},
   prev:()=>{snap();const n=nxt(-1);n&&A.open({v:n})},next:()=>{snap();const n=nxt(1);n&&A.open({v:n})},
   rate:()=>{const r=[1,1.25,1.5,1.75,2],i=r.indexOf(rate());S.set.rate=r[(i+1)%r.length];if(yp&&yp.setPlaybackRate)yp.setPlaybackRate(S.set.rate);touchSet();pc()},
   done:()=>{if(!cur)return;const p=prog(cur.v);p.done=p.done?0:1;p.u=Date.now();save(1);pc();render()},
