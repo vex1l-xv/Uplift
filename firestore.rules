@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document per signed-in user: users/{uid}. Nobody else can read or write it.
+    // Fields: state (JSON string), u (timestamp), pf (profile photo + banner as small data URLs).
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['state', 'u', 'pf'])
+                            && request.resource.data.state is string
+                            && request.resource.data.state.size() < 600000
+                            && (!('pf' in request.resource.data) || request.resource.data.pf is map);
+    }
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
