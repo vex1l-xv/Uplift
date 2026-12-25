@@ -2,7 +2,7 @@
    Only same-origin files are handled. Firebase / Google / YouTube requests are cross-origin and never intercepted.
    A new version installs in the background and WAITS; the page shows "Update available — Reload" and posts
    { type: 'SKIP_WAITING' } when the user taps Reload. Bump CACHE on every release. */
-const CACHE = 'uplift-v9';
+const CACHE = 'uplift-v11';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 const isMedia = req => req.destination === 'video' || req.destination === 'audio' || /\.(mp4|m4v|mov|webm|mp3|m4a|ogg)(\?|#|$)/i.test(req.url);
 const cacheable = res => !!res && res.status === 200 && res.type === 'basic' && !res.headers.has('content-range');
