@@ -93,6 +93,8 @@ input[type=checkbox]{appearance:none;width:44px;height:24px;margin:0;padding:3px
 input[type=checkbox]::before{content:'';display:block;width:16px;height:16px;background:var(--muted)}input:checked{border-color:var(--ink)}input:checked::before{margin-left:auto;background:var(--ink)}
 .seg{grid-column:1/-1;display:flex;border:1px solid var(--line)}.seg button{flex:1;min-width:0;min-height:40px;background:none;border:0;color:var(--muted);font:12px var(--mono)}.seg button+button{border-left:1px solid var(--line)}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .av{width:48px;height:48px;background:var(--panel);display:grid;place-items:center;overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}
+.prof{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pen{flex:none;width:44px;height:44px;display:grid;place-items:center;background:var(--panel);border:0;color:var(--muted)}.pen[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .who{display:flex;gap:12px;align-items:center;min-width:0;overflow-wrap:anywhere}
 .err{color:var(--red);font-size:14px}
 
@@ -124,7 +126,7 @@ input[type=checkbox]::before{content:'';display:block;width:16px;height:16px;bac
 .wel{width:100%;max-width:420px;margin:auto;padding:0 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:8px}
 .wel h1{font-size:clamp(40px,12.5vw,52px);letter-spacing:-.05em;line-height:.96;margin-bottom:18px}
 .gbtn{min-height:44px;color-scheme:light}.gbtn>.btn{width:100%;color-scheme:dark}
-.wel .btn.wide{min-height:56px}.wel .skip{background:none;border:0;color:var(--muted);padding:12px;min-height:44px}
+.wel .btn.wide{min-height:56px}
 
 /* dialog, toast, update */
 .overlay{position:fixed;inset:0;z-index:50;background:#000c;display:grid;place-items:center;padding:16px}
@@ -221,11 +223,10 @@ html.pfs-on #pcard{position:static!important}
 </div></main>
 </div>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="lines" aria-hidden="true"><canvas id="welfx"></canvas></div><div class="wel"><h1 id="welh">Keep your place in every lesson</h1>
-  <div class="gbtn" data-g="signin_with"></div>
-  <div class="gbtn" data-g="signup_with"></div>
+  <p class="m">Sign in or sign up</p>
+  <div class="gbtn" data-g="continue_with"></div>
   <button class="btn wide" data-a="email">Use email and password <span aria-hidden="true">↱</span></button>
-  <p class="err" id="welmsg" role="alert"></p>
-  <button class="skip mono" data-a="skipwel">Use without an account</button></div></div>
+  <p class="err" id="welmsg" role="alert"></p></div></div>
 <div id="toast" role="status"></div>
 <div class="upd" id="upd"><span>Update available</span><button class="btn p" id="updgo">Reload</button></div>
 
@@ -242,7 +243,7 @@ const FB_CONFIG = {
 const GCID='672682346920-39nqse5b6n5g1bvie88urji0o3mgll2q.apps.googleusercontent.com';
 const K='uplift.v1', FBV='https://www.gstatic.com/firebasejs/13.4.0/', CFG_OK=!/^YOUR_/.test(FB_CONFIG.apiKey);
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), pad=n=>String(n).padStart(2,'0');
-const IC={fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsx:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',learn:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',courses:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',left:'<path d="m15 5-7 7 7 7"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',check:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',prev:'<path d="M19 5v14L9 12zM5 5v14"/>',next:'<path d="M5 5v14l10-7zM19 5v14"/>',play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M8 5v14M16 5v14"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>'};
+const IC={pencil:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fsx:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',learn:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',courses:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',left:'<path d="m15 5-7 7 7 7"/>',flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',check:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',prev:'<path d="M19 5v14L9 12zM5 5v14"/>',next:'<path d="M5 5v14l10-7zM19 5v14"/>',play:'<path d="M7 4v16l13-8z"/>',pause:'<path d="M8 5v14M16 5v14"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const TZ={s:.92,m:1,l:1.12,xl:1.25},SIZES=['s','m','l','xl'];
 
@@ -411,7 +412,7 @@ async function fsToggle(){const el=VID();
   el.classList.remove('fsin');void el.offsetWidth;el.classList.add('fsin');setTimeout(()=>el.classList.remove('fsin'),450);
   setTimeout(()=>{plUI();paint()},120);fsBack()}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement){try{screen.orientation.unlock()}catch(e){}}plUI();fsBack()}));
-document.addEventListener('keydown',e=>{if(typing()||e.ctrlKey||e.metaKey||e.altKey||(tab!=='learn'&&!isFS()))return;const k=e.key,btn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+document.addEventListener('keydown',e=>{if(!$('#welcome').hidden||typing()||e.ctrlKey||e.metaKey||e.altKey||(tab!=='learn'&&!isFS()))return;const k=e.key,btn=document.activeElement&&document.activeElement.tagName==='BUTTON';
   if((k===' '||k==='k')&&!btn){e.preventDefault();A.pp()}else if(k==='ArrowLeft'||k==='j'){e.preventDefault();A.skip({n:-10})}else if(k==='ArrowRight'||k==='l'){e.preventDefault();A.skip({n:10})}else if(k==='f')fsToggle();else if(k==='c')A.cc();else if(k==='Escape'&&VID().classList.contains('pfs'))fsToggle()});
 
 /* ---------- import courses (playlist or videos) ---------- */
@@ -497,7 +498,7 @@ function vInsights(){const c=S.c.find(x=>x.id===statC)||activeCourse(),t=S.l[tod
   ${rec?`<section class="sec"><h2>Where you stopped</h2><div class="list">${rec}</div></section>`:''}`}
 const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/email-already-in-use':'That email already has an account. Tap Log in.','auth/weak-password':'Use a password of at least 6 characters.','auth/invalid-email':'Enter a valid email address.','auth/missing-password':'Enter a password.','auth/too-many-requests':'Too many tries. Wait a few minutes.','google-rejected':'Firebase rejected the Google sign-in. Check that the client ID belongs to this project.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then tap again.','auth/operation-not-supported-in-this-environment':'This browser can’t sign in. Open the site in Chrome or Safari.','auth/network-request-failed':'You appear to be offline.'};
 const STT={off:'Local only',connecting:'Connecting…',syncing:'Syncing…',synced:'Synced',error:'Sync error'};
-let dp=null,swReg=null,shownTab=null,statC=null;const openSecs=new Set();
+let dp=null,swReg=null,shownTab=null,statC=null,avEdit=0;const openSecs=new Set();
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const sld=(k,l,min,max,step,u,v,disp)=>`<label class="cr">${l} <output id="o-${k}">${disp==null?v+u:disp}</output><input type="range" min="${min}" max="${max}" step="${step}" data-f="${k}" data-u="${u}" value="${v}"></label>`;
 const sgm=(k,arr,sel)=>`<div class="seg" role="group">${arr.map(a=>`<button data-a="look" data-k="${k}" data-v="${a[0]}" aria-pressed="${String(sel)===String(a[0])}">${a[1]}</button>`).join('')}</div>`;
@@ -507,8 +508,9 @@ function account(){let h=null;try{h=JSON.parse(localStorage.getItem(K+'.acct'))}
   const me=`<div class="who"><span class="av">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">`:ini}</span><div><div>${esc(who?who.n||'Signed in':'Not signed in')}</div><div class="lab" style="text-transform:none">${esc(who?who.e||'':'Saved on this device only')}</div></div></div>`;
   const sync=!CFG_OK?`<p class="m sm" style="margin-top:14px">Sync is off. Put your Firebase config at the top of the script in index.html to sign in.</p>`:
     who?`<p class="lab" style="margin-top:14px">${STT[C.st]}</p>${C.st==='error'?`<p class="err">${esc(ERR[C.err]||C.err)}</p>`:''}<div class="ctl"><button class="btn" data-a="sync">Sync now</button><button class="btn" data-a="signout">Sign out</button></div>`:
-    `<p class="m sm" style="margin-top:14px">Sign in to keep your progress in step between laptop and phone.</p><div class="gbtn" data-g="signin_with" style="margin-top:16px"></div><div class="gbtn" data-g="signup_with" style="margin-top:8px"></div><div class="ctl"><button class="btn" data-a="email">Use email and password</button></div>${C.err?`<p class="err">${esc(ERR[C.err]||'Sign-in failed ('+C.err+')')}</p>`:''}`;
-  return me+sync+`<div class="ctl"><button class="btn" data-a="pickAv">${own?'Change':'Add'} photo</button>${own?'<button class="btn" data-a="clrAv">Remove photo</button>':''}</div>`}
+    `<p class="m sm" style="margin-top:14px">Sign in to keep your progress in step between laptop and phone.</p><div class="gbtn" data-g="continue_with" style="margin-top:16px"></div><div class="ctl"><button class="btn" data-a="email">Use email and password</button></div>${C.err?`<p class="err">${esc(ERR[C.err]||'Sign-in failed ('+C.err+')')}</p>`:''}`;
+  const edit=`<div class="ctl" id="avmenu"${avEdit?'':' hidden'}><button class="btn" data-a="pickAv">${own?'Change':'Add'} photo</button>${own?'<button class="btn" data-a="clrAv">Remove photo</button>':''}</div>`;
+  return`<div class="prof">${me}<button class="pen" data-a="editAv" aria-label="Edit photo" aria-expanded="${!!avEdit}" aria-controls="avmenu">${ic('pencil')}</button></div>`+edit+sync}
 function vSettings(){const s=S.set,sec=(t,b)=>{const id=t.split(' ')[0].toLowerCase();return`<details class="acc" data-sec="${id}"${openSecs.has(id)?' open':''}><summary><h2>${t}</h2></summary><div class="acc-body">${b}</div></details>`};
   return`<div class="set"><h1 class="title">Settings</h1>
   ${sec('Playback',`<div class="cr"><span>Default speed</span><span></span>${sgm('rate',[['1','1×'],['1.25','1.25×'],['1.5','1.5×'],['1.75','1.75×'],['2','2×']],s.rate)}</div>`+sld('rew','Rewind on resume',0,15,1,' s',s.rew)+sld('done','Mark lesson done at',70,100,1,'%',s.done)+tog('auto','Play next lesson automatically',s.auto))}
@@ -523,7 +525,7 @@ function slide(){const from=NAV.findIndex(n=>n[0]===shownTab),to=NAV.findIndex(n
   if(from<0||S.set.still||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const x=(to>from?28:-28)+'px';['#v','#pcard'].forEach(q=>{const e=$(q);if(!e.hidden&&e.animate)e.animate([{opacity:0,transform:'translateX('+x+')'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'})})}
 const trail=['learn'];
-function trackTab(){const i=trail.indexOf(tab);if(i>=0)trail.length=i+1;else trail.push(tab);
+function trackTab(){avEdit=0;const i=trail.indexOf(tab);if(i>=0)trail.length=i+1;else trail.push(tab);
   if(tab==='learn')trail.length=1;
   bkDrop(x=>x.startsWith('sec:')||(x.startsWith('tab:')&&!trail.includes(x.slice(4))));
   trail.slice(1).forEach(t=>bkAdd('tab:'+t,()=>{trail.pop();tab=trail[trail.length-1];render();scrollTo(0,0)}))}
@@ -538,25 +540,31 @@ function navUp(){$('#nav').innerHTML=NAV.map(t=>`<button class="mono" data-a="ta
 
 /* ---------- welcome screen: shown once, to people with no account and no courses ---------- */
 function closeWel(){cancelAnimationFrame(welRaf);$('#welcome').hidden=true;document.querySelector('.app').inert=false}
-/* the red line draws itself, its colour spreads outward onto the white lines, then a faint pulse repeats */
+/* the red line draws itself, then one wave at a time: spread outward, hold, fade fully away, rest, repeat */
 let welRaf=0;
 function welLines(){cancelAnimationFrame(welRaf);const cv=$('#welfx'),g=cv.getContext('2d'),t0=performance.now(),
-  calm=!!S.set.still||matchMedia('(prefers-reduced-motion: reduce)').matches,ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
-  const paint=now=>{if($('#welcome').hidden)return;const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1),t=calm?3:(now-t0)/1000;
+  calm=!!S.set.still||matchMedia('(prefers-reduced-motion: reduce)').matches,
+  unit=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-unit(x),3),smooth=x=>{x=unit(x);return x*x*(3-2*x)};
+  const GROW=2.6,SPREAD=3.2,HOLD=.5,FADE=1.6,REST=.5,CYCLE=SPREAD+HOLD+FADE+REST;
+  const paint=now=>{if($('#welcome').hidden)return;const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(2,devicePixelRatio||1),t=calm?GROW+SPREAD:(now-t0)/1000;
     if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
     g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
     const fade=(rgb,top,mid)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,`rgba(${rgb},${top})`);q.addColorStop(mid,`rgba(${rgb},1)`);q.addColorStop(1,`rgba(${rgb},0)`);return q},
-      white=fade('237,236,232',.95,.35),red=fade('232,57,47',0,.6),cx=w/2,reach=w*.46,front=reach*ease((t-.45)/1.9),
-      pulse=!calm&&t>3?((t-3)%5.5)/2.6:2;   /* 0 to 1 while the pulse travels, then it rests */
+      white=fade('237,236,232',.95,.35),red=fade('232,57,47',0,.6),cx=w/2,reach=w*.48,soft=reach*.28;
+    const c=t<GROW?-1:(t-GROW)%CYCLE,
+      front=c<0?0:(reach+soft)*(1-Math.cos(Math.PI*unit(c/SPREAD)))/2,          /* leading edge of the wave */
+      life=c<0?0:1-smooth((c-SPREAD-HOLD)/FADE);                          /* 1 while showing, 0 before the next wave */
     for(let d=10;d<=cx;d+=10){
-      let k=front>d?Math.pow(1-d/front,1.3)*.75*Math.pow(1-Math.min(1,d/reach),.35):0;
-      if(pulse<1)k+=.28*(1-pulse)*Math.exp(-Math.pow((d-pulse*reach)/16,2));
-      for(const x of[cx-d,cx+d]){g.fillStyle=white;g.globalAlpha=.11*ease(t/.8-d/w*.6);g.fillRect(x-.5,0,1,h);
-        if(k>.005){g.fillStyle=red;g.globalAlpha=Math.min(1,k);g.fillRect(x-.5,0,1,h)}}}
-    const grow=ease(t/.9);g.globalAlpha=1;g.fillStyle=red;g.fillRect(cx-.75,h*.6*(1-grow),1.5,h*grow);
+      const k=.85*life*smooth((front-d)/soft)*Math.pow(1-unit(d/reach),1.1);
+      for(const x of[cx-d,cx+d]){g.fillStyle=white;g.globalAlpha=.11*ease(t/1.8-d/w*.6);g.fillRect(x-.5,0,1,h);
+        if(k>.004){g.fillStyle=red;g.globalAlpha=k;g.fillRect(x-.5,0,1,h)}}}
+    const grow=smooth(t/GROW);g.globalAlpha=1;g.fillStyle=red;g.fillRect(cx-.75,h*.6*(1-grow),1.5,h*grow);
     if(!calm)welRaf=requestAnimationFrame(paint)};
   welRaf=requestAnimationFrame(paint)}
-function openWel(){$('#welcome').hidden=false;document.querySelector('.app').inert=true;paintG();welLines()}
+function openWel(){if(!$('#welcome').hidden)return;
+  try{if(yp&&yp.pauseVideo)yp.pauseVideo()}catch(e){}
+  if(isFS())fsToggle();openSecs.clear();tab='learn';render();BK.length=0;bkSync();
+  $('#welcome').hidden=false;document.querySelector('.app').inert=true;$('#welmsg').textContent='';paintG();welLines()}
 
 /* ---------- actions ---------- */
 const A={
@@ -575,11 +583,11 @@ const A={
   delc:async d=>{const c=S.c.find(x=>x.id===d.c);if(!c||!await confirmBox('Remove “'+esc(c.t)+'”?','Today’s time and your streak stay as they are.','Remove',1))return;S.c=S.c.filter(x=>x!==c);S.x.push(c.id);if(cur&&cur.c===c.id){cur=null;const L=latest();if(L){cur=L;open(L.v,false,L.c)}else{pc();yp&&yp.stopVideo()}}ac=null;S.u=Date.now();save(1);render()},
   range:d=>{rng=+d.n;render()},
   look:d=>{S.set[d.k]=d.k==='rate'?+d.v:d.v;if(d.k==='rate'&&yp&&yp.setPlaybackRate)yp.setPlaybackRate(S.set.rate);look();touchSet();render()},
-  gretry:gRetry,account:()=>{openSecs.add('account');tab='settings';render();scrollTo(0,0);const e=$('[data-sec=account]');if(e)e.scrollIntoView({block:'start'})},email:emailAuth,signout:async()=>{try{window.google&&google.accounts.id.disableAutoSelect();await C.fb.u.signOut(C.fb.auth)}catch(e){}localStorage.removeItem(K+'.acct');toast('Signed out — data stays on this device');render()},
+  gretry:gRetry,account:()=>{openSecs.add('account');tab='settings';render();scrollTo(0,0);const e=$('[data-sec=account]');if(e)e.scrollIntoView({block:'start'})},email:emailAuth,signout:async()=>{if(!C.fb){toast('Connect to the internet to sign out.');return}try{window.google&&google.accounts.id.disableAutoSelect();await C.fb.u.signOut(C.fb.auth)}catch(e){}localStorage.removeItem(K+'.acct');openWel();toast('Signed out')},
   sync:()=>{dirty=1;push();toast('Syncing…')},
   export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='uplift-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
   import:()=>$('#imp').click(),
-  pickAv:()=>$('#fAv').click(),clrAv:()=>clrImg('a'),skipwel:()=>{lss('welcomed',1);closeWel()},
+  pickAv:()=>$('#fAv').click(),clrAv:()=>clrImg('a'),editAv:()=>{avEdit=avEdit?0:1;if(avEdit)bkAdd('sec:photo',()=>{avEdit=0;render()});else bkDrop(x=>x==='sec:photo');render()},
   copyb:async()=>{const t=bk();try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it somewhere safe.')}catch(e){const pr=dlg('Copy your backup','<p class="m sm">Select all the text and copy it.</p><textarea id="bkt" rows="8" readonly spellcheck="false"></textarea>',[{l:'Close',v:null,p:1}]),x=document.querySelector('#bkt');if(x){x.value=t;x.focus();x.select()}await pr}},
   paste:async()=>{const v=await dlg('Paste backup','<p class="m sm">Paste the text of a Uplift backup. It is merged into what you have.</p><textarea id="pbt" rows="8" spellcheck="false"></textarea>',[{l:'Cancel',v:null},{l:'Import',p:1,f:o=>o.querySelector('#pbt').value}]);if(v)impText(v)},
   install:async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;render()},
@@ -626,7 +634,7 @@ let sdkP=null;
 function sdk(){return sdkP||(sdkP=loadSdk().catch(e=>{sdkP=null;throw e}))}
 async function loadSdk(){const m=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]),app=m[0].initializeApp(FB_CONFIG);return C.fb={u:m[1],f:m[2],auth:m[1].getAuth(app),db:m[2].getFirestore(app)}}
 async function boot(){if(!CFG_OK||!navigator.onLine||C.booted)return;C.booted=1;try{setSt('connecting');const f=await sdk();
-  f.u.onAuthStateChanged(f.auth,u=>{if(C.unsub){C.unsub();C.unsub=null}C.user=u;if(!u){localStorage.removeItem(K+'.acct');setSt('off');return}
+  f.u.onAuthStateChanged(f.auth,u=>{if(C.unsub){C.unsub();C.unsub=null}C.user=u;if(!u){localStorage.removeItem(K+'.acct');setSt('off');openWel();return}
     localStorage.setItem(K+'.acct',JSON.stringify({n:u.displayName,e:u.email,p:u.photoURL}));C.first=1;closeWel();setSt('syncing');
     C.unsub=f.f.onSnapshot(f.f.doc(f.db,'users',u.uid),onSnap,e=>setSt('error',e.code))},e=>setSt('error',e.code))}catch(e){C.booted=0;setSt('error',e.code||'network')}}
 function onSnap(s){if(s.metadata.hasPendingWrites)return;pfIn(s);
@@ -642,7 +650,7 @@ function loadGIS(){return gisP||(gisP=new Promise((ok,no)=>{const s=document.cre
   s.onload=()=>{google.accounts.id.initialize({client_id:GCID,callback:onGoogle,use_fedcm_for_button:true,itp_support:true});ok()};
   s.onerror=()=>{s.remove();gisP=null;no(new Error('gis'))};document.head.appendChild(s)}))}
 function paintG(){const els=[...document.querySelectorAll('.gbtn:empty')];
-  els.forEach(el=>{el.innerHTML=`<button class="btn" data-a="gretry">${el.dataset.g==='signup_with'?'Sign up':'Log in'} with Google</button>`});
+  els.forEach(el=>{el.innerHTML=`<button class="btn" data-a="gretry">Continue with Google</button>`});
   if(!CFG_OK||!navigator.onLine)return;
   loadGIS().then(()=>document.querySelectorAll('.gbtn').forEach(el=>{if(!el.clientWidth||el.dataset.done)return;el.dataset.done=1;el.innerHTML='';
     google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:el.dataset.g,logo_alignment:'left',width:String(Math.min(400,Math.floor(el.clientWidth)))})})).catch(()=>{})}
@@ -671,7 +679,7 @@ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){const had=!
 look();{const L=latest();if(L){cur=L;ac=L.c}}pc();render();
 if(cur)loadYT().then(()=>open(cur.v,false,cur.c));
 lss('redir',null);boot();
-if(!localStorage.getItem(K+'.acct')&&!S.c.length&&!lsg('welcomed'))openWel();
+if(CFG_OK&&!localStorage.getItem(K+'.acct'))openWel();
 </script>
 </body>
 </html>
