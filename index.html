@@ -78,6 +78,9 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button{c
 .les.on{background:var(--plate);color:#111}.les.on .n,.les.on small,.les.on .t{color:#111}.les.on .dot{background:var(--red);border-color:var(--red)}
 .les .bar{margin:8px 0 0}.les.on .bar{background:#0003}.les.on .bar i{background:#111}
 
+.row{display:grid;grid-template-columns:minmax(0,1fr) 48px}
+.rm{display:grid;place-items:center;background:none;border:0;padding:0;color:var(--muted)}.rm:hover{color:var(--red);background:var(--panel)}.rm .ic{width:18px;height:18px}
+
 /* forms */
 input[type=email],input[type=password],input[type=text],textarea,select{width:100%;padding:13px 14px;background:var(--panel);border:1px solid transparent;font-size:16px}
 input[type=email]:focus,input[type=password]:focus,input[type=text]:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0}
@@ -161,6 +164,8 @@ input:checked::before{margin-left:0!important;transform:translateX(20px)}
 
 /* ---- own player UI over the YouTube engine ---- */
 .vid iframe{pointer-events:none}
+.vid.yt iframe{pointer-events:auto}
+.vid.yt .pl{display:none}
 .pl{z-index:2;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--ease:cubic-bezier(.22,1,.36,1)}
 .pl button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pl-hit{position:absolute;inset:0;touch-action:manipulation}
@@ -217,12 +222,12 @@ html.pfs-on #pcard{position:static!important}
 <div class="board" id="bd">
   <section id="pcard"><div class="vid" id="vid"><div id="yt"></div><div class="pl" id="pl"><div class="pl-hit" id="plhit"></div><div class="pl-shade"></div><div class="pl-rip l" id="plripl"><em>&#9664;&#9664;&#9664;</em><span></span></div><div class="pl-rip r" id="plripr"><em>&#9654;&#9654;&#9654;</em><span></span></div><div class="pl-fast" id="plfast">2× speed &#9654;&#9654;</div><div class="pl-top"><span id="pltitle"></span></div><div class="pl-spin" id="plspin" hidden></div>
 <div class="pl-mid"><button data-a="skip" data-n="-10" aria-label="Back 10 seconds" id="plback"></button><button class="pl-big" id="plbig" data-a="pp" aria-label="Play or pause"></button><button data-a="skip" data-n="10" aria-label="Forward 10 seconds" id="plfwd"></button></div><div class="pl-msg" id="plmsg" hidden></div>
-<div class="pl-bar"><div id="plseek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl-track"><i id="plbuf"></i><i id="plfill"></i></div><div class="pl-knob" id="plknob"><b></b></div><span class="pl-tip" id="pltip">0:00</span></div><div class="pl-row"><button id="plpp" data-a="pp" aria-label="Play or pause"></button><span id="pltime">0:00 / 0:00</span><span class="sp"></span><button id="plcc" data-a="cc" aria-label="Captions" aria-pressed="false">CC</button><button id="plrate" data-a="rate" aria-label="Speed">1×</button><button id="plfs" data-a="fs" aria-label="Fullscreen"></button></div></div></div></div><div id="pinfo"></div></section>
+<div class="pl-bar"><div id="plseek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pl-track"><i id="plbuf"></i><i id="plfill"></i></div><div class="pl-knob" id="plknob"><b></b></div><span class="pl-tip" id="pltip">0:00</span></div><div class="pl-row"><button id="plpp" data-a="pp" aria-label="Play or pause"></button><span id="pltime">0:00 / 0:00</span><span class="sp"></span><button data-a="ad" aria-label="Use YouTube's skip button">Skip ad</button><button id="plcc" data-a="cc" aria-label="Captions" aria-pressed="false">CC</button><button id="plrate" data-a="rate" aria-label="Speed">1×</button><button id="plfs" data-a="fs" aria-label="Fullscreen"></button></div></div></div></div><div id="pinfo"></div></section>
   <div id="v"></div>
 </div>
 </div></main>
 </div>
-<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="lines" aria-hidden="true"><canvas id="welfx"></canvas></div><div class="wel"><h1 id="welh">Keep your place in every lesson</h1>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="lines" aria-hidden="true"><canvas id="welfx"></canvas></div><div class="wel"><h1 id="welh">Keep your place in every module</h1>
   <p class="m">Sign in or sign up</p>
   <div class="gbtn" data-g="continue_with"></div>
   <button class="btn wide" data-a="email">Use email and password <span aria-hidden="true">↱</span></button>
@@ -248,9 +253,9 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</sv
 const TZ={s:.92,m:1,l:1.12,xl:1.25},SIZES=['s','m','l','xl'];
 
 /* ---------- state: courses c, per-video progress p, daily seconds l, deleted-course ids x, settings set ---------- */
-const DEF=()=>({c:[],p:{},l:{},cl:{},x:[],u:0,e:0,set:{theme:'oled',style:'glass',radius:'default',accent:'',auto:1,rate:1,size:'m',font:'system',head:'minimal',bright:100,still:0,glassT:50,glassB:22,dim:45,grain:0,rew:3,done:92,cc:0}});
+const DEF=()=>({xv:{},c:[],p:{},l:{},cl:{},x:[],u:0,e:0,set:{theme:'oled',style:'glass',radius:'default',accent:'',auto:1,rate:1,size:'m',font:'system',head:'minimal',bright:100,still:0,glassT:50,glassB:22,dim:45,grain:0,rew:3,done:92,cc:0}});
 const T=60; /* seconds watched that make a day count towards the streak */
-const norm=o=>{const d=DEF();o=o&&typeof o==='object'?o:{};['c','x'].forEach(k=>d[k]=Array.isArray(o[k])?o[k]:[]);['p','l'].forEach(k=>d[k]=o[k]&&typeof o[k]==='object'?o[k]:{});d.u=+o.u||0;d.e=+o.e||0;d.set=Object.assign(d.set,o.set);
+const norm=o=>{const d=DEF();o=o&&typeof o==='object'?o:{};['c','x'].forEach(k=>d[k]=Array.isArray(o[k])?o[k]:[]);['p','l','xv'].forEach(k=>d[k]=o[k]&&typeof o[k]==='object'?o[k]:{});d.u=+o.u||0;d.e=+o.e||0;d.set=Object.assign(d.set,o.set);
   if(o.cl&&typeof o.cl==='object')d.cl=o.cl;
   /* data from before per-course tracking: the history is only known to belong to a course if there has ever been just one */
   else if(d.c.length===1&&!d.x.length&&Object.keys(d.l).length)d.cl={[d.c[0].id]:Object.assign({},d.l)};
@@ -334,8 +339,8 @@ function tickUI(){const p=cur&&S.p[cur.v];if(!p)return;const a=$('#pos'),b=$('#p
 const posTxt=p=>p.p>1||p.done?`${p.done?'Finished · ':''}Stopped at ${fm(p.p)}${p.d?' of '+fm(p.d):''}${p.u?', '+ago(p.u):''}`:'Not started — press play';
 function pc0(){const el=$('#pinfo');el.hidden=!cur;if(!cur){el.innerHTML='';return}
   const c=S.c.find(x=>x.id===cur.c),i=c?c.v.findIndex(v=>v.id===cur.v):-1,v=c&&c.v[i],p=S.p[cur.v]||{},pl=ps()===1;
-  el.innerHTML=`<h1 class="pt">${esc(v?v.t:'')}</h1><p class="lab">Lesson ${i+1} of ${c?c.v.length:0}, ${esc(c?c.t:'')}</p><div class="bar live"><i id="pb" style="width:${p.d?Math.min(100,p.p/p.d*100):0}%"></i></div><p class="lab" id="pos">${posTxt(p)}</p>
-  <div class="ctl"><button class="btn p" style="flex:1 1 100%;justify-content:space-between" data-a="pp">${pl?'Pause':p.p>1&&!p.done?'Resume':'Play'} ${ic(pl?'pause':'play')}</button><button class="btn" data-a="prev" aria-label="Previous lesson" ${nxt(-1)?'':'disabled'}>${ic('prev')}</button><button class="btn" data-a="next" aria-label="Next lesson" ${nxt(1)?'':'disabled'}>${ic('next')}</button><button class="btn mono" data-a="rate" aria-label="Playback speed">${rate()}×</button><button class="btn" style="flex:1" data-a="done" aria-pressed="${!!p.done}">${p.done?ic('check')+' Done':'Mark done'}</button></div>`}
+  el.innerHTML=`<h1 class="pt">${esc(v?v.t:'')}</h1><p class="lab">Module ${i+1} of ${c?c.v.length:0}, ${esc(c?c.t:'')}</p><div class="bar live"><i id="pb" style="width:${p.d?Math.min(100,p.p/p.d*100):0}%"></i></div><p class="lab" id="pos">${posTxt(p)}</p>
+  <div class="ctl"><button class="btn p" style="flex:1 1 100%;justify-content:space-between" data-a="pp">${pl?'Pause':p.p>1&&!p.done?'Resume':'Play'} ${ic(pl?'pause':'play')}</button><button class="btn" data-a="prev" aria-label="Previous module" ${nxt(-1)?'':'disabled'}>${ic('prev')}</button><button class="btn" data-a="next" aria-label="Next module" ${nxt(1)?'':'disabled'}>${ic('next')}</button><button class="btn mono" data-a="rate" aria-label="Playback speed">${rate()}×</button><button class="btn" style="flex:1" data-a="done" aria-pressed="${!!p.done}">${p.done?ic('check')+' Done':'Mark done'}</button></div>`}
 
 
 /* ---------- own player UI (YouTube is only the hidden playback engine) ---------- */
@@ -430,16 +435,21 @@ async function addLessons(cid){const box=()=>document.getElementById('add-'+cid)
   busyAdd.add(cid);
   try{let ids=[];for(const it of items){if(it.list){say('Reading playlist…');ids.push(...await plIds(it.list))}else ids.push(it.id)}
     const have=()=>new Set(((S.c.find(c=>c.id===cid)||{}).v||[]).map(v=>v.id)),old=have();ids=[...new Set(ids)].filter(i=>!old.has(i));
-    if(!ids.length){say('Those lessons are already in this course.');return}
+    if(!ids.length){say('Those modules are already in this course.');return}
     const vs=ids.map(id=>({id,t:''}));let k=0,n=0;
     const w=async()=>{while(k<vs.length){const o=vs[k++],r=await oe('https://www.youtube.com/watch?v='+o.id);if(r.title)o.t=r.title;say('Loading titles '+(++n)+'/'+vs.length)}};
     await Promise.all([w(),w(),w(),w(),w()]);
     const c=S.c.find(x=>x.id===cid);if(!c)return;   /* look it up again: a sync may have replaced it meanwhile */
-    const now=have();vs.filter(v=>!now.has(v.id)).forEach(v=>{v.t=v.t||'Lesson '+(c.v.length+1);c.v.push(v)});
-    if(box())box().value='';say('');save(1);toast(vs.length+(vs.length===1?' lesson added':' lessons added'));
+    const now=have();vs.filter(v=>!now.has(v.id)).forEach(v=>{const rk=cid+'/'+v.id;if(S.xv[rk])S.xv[rk]=-Math.max(Date.now(),Math.abs(S.xv[rk])+1);v.t=v.t||'Module '+(c.v.length+1);c.v.push(v)});
+    if(box())box().value='';say('');save(1);toast(vs.length+(vs.length===1?' module added':' modules added'));
     if(!cur){cur={c:cid,v:c.v[0].id};ac=cid;open(c.v[0].id,false,cid)}render()}
   catch(e){say(e.message||'Couldn’t add those links.')}
   finally{busyAdd.delete(cid)}}
+
+/* if the loaded module no longer exists, move to its neighbour, then to the latest one, else stop */
+function dropGone(at){if(!cur||S.c.some(c=>c.id===cur.c&&c.v.some(v=>v.id===cur.v)))return;
+  const c=S.c.find(x=>x.id===cur.c),n=c&&c.v[Math.min(at||0,c.v.length-1)],L=n?{c:c.id,v:n.id}:latest();
+  if(L){cur=L;ac=L.c;open(L.v,false,L.c)}else{cur=null;pc();if(yp&&yp.stopVideo)yp.stopVideo()}}
 
 /* ---------- views ---------- */
 const activeCourse=()=>S.c.find(c=>c.id===ac)||S.c.find(c=>c.id===(cur&&cur.c))||S.c[0];
@@ -451,21 +461,21 @@ function vLearn(){const c=activeCourse();
   if(!c)return`<div class="blank"><div class="lines" aria-hidden="true"></div><div><h1 class="title">No courses yet</h1><p class="m">Paste a YouTube playlist or video link and Uplift remembers where you stop.</p><button class="btn p wide" style="margin-top:20px" data-a="tab" data-t="courses">Add a course ${ic('plus')}</button></div></div>`;
   const st=cst(c);
   const rows=c.v.map((v,i)=>{const p=S.p[v.id]||{},on=cur&&cur.v===v.id&&cur.c===c.id;
-    return`<button class="les${p.done?' dn':''}${on?' on':''}" data-a="open" data-v="${v.id}" data-c="${c.id}"${on?' aria-current="true"':''}><span class="n">${pad(i+1)}.</span><span><span class="t">${esc(v.t)}</span><small class="mono">${p.done?'Done':p.p>1?`At ${fm(p.p)}${p.d?' / '+fm(p.d):''}`:p.d?fm(p.d):'Not started'}</small>${!p.done&&p.p>1&&p.d?`<div class="bar"><i style="width:${part(p)}%"></i></div>`:''}</span><i class="dot"></i></button>`}).join('');
+    return`<div class="row"><button class="les${p.done?' dn':''}${on?' on':''}" data-a="open" data-v="${v.id}" data-c="${c.id}"${on?' aria-current="true"':''}><span class="n">${pad(i+1)}.</span><span><span class="t">${esc(v.t)}</span><small class="mono">${p.done?'Done':p.p>1?`At ${fm(p.p)}${p.d?' / '+fm(p.d):''}`:p.d?fm(p.d):'Not started'}</small>${!p.done&&p.p>1&&p.d?`<div class="bar"><i style="width:${part(p)}%"></i></div>`:''}</span><i class="dot"></i></button><button class="rm" data-a="delm" data-v="${v.id}" data-c="${c.id}" aria-label="Remove module: ${esc(v.t)}">${ic('trash')}</button></div>`}).join('');
   return`${c.v.length?`<div class="tally"><div><span class="lab">Left in course</span><strong>${fh(st.rem)}</strong><span class="lab">${eta(st.rem,c.id)}</span></div></div>`:''}
-  <section class="sec"><div class="head">${S.c.length>1?`<select data-c="course" aria-label="Switch course" style="flex:1;min-width:0">${S.c.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(x.t)}</option>`).join('')}</select>`:`<h2>${esc(c.t)}</h2>`}<span class="lab" style="white-space:nowrap">${st.done}/${st.n} done</span></div>${c.v.length?`<div class="list">${rows}</div>`:`<p class="m" style="margin-bottom:16px">No lessons yet.</p><button class="btn p wide" data-a="goadd" data-c="${c.id}">Add lessons ${ic('plus')}</button>`}</section>`}
+  <section class="sec"><div class="head">${S.c.length>1?`<select data-c="course" aria-label="Switch course" style="flex:1;min-width:0">${S.c.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(x.t)}</option>`).join('')}</select>`:`<h2>${esc(c.t)}</h2>`}<span class="lab" style="white-space:nowrap">${st.done}/${st.n} done</span></div>${c.v.length?`<div class="list">${rows}</div>`:`<p class="m" style="margin-bottom:16px">No modules yet.</p><button class="btn p wide" data-a="goadd" data-c="${c.id}">Add modules ${ic('plus')}</button>`}</section>`}
 
 function ticks(c,next){const n=c.v.length||1,w=600/n,g=Math.min(3,w*.3);
-  return`<svg class="ticks" viewBox="0 0 600 18" preserveAspectRatio="none" role="img" aria-label="Lesson by lesson progress">${c.v.map((v,i)=>{const p=S.p[v.id]||{};return`<rect class="${p.done?'d':v===next?'n':p.p>1?'s':''}" x="${(i*w).toFixed(2)}" width="${(w-g).toFixed(2)}" height="18"/>`}).join('')}</svg>`}
+  return`<svg class="ticks" viewBox="0 0 600 18" preserveAspectRatio="none" role="img" aria-label="Module by module progress">${c.v.map((v,i)=>{const p=S.p[v.id]||{};return`<rect class="${p.done?'d':v===next?'n':p.p>1?'s':''}" x="${(i*w).toFixed(2)}" width="${(w-g).toFixed(2)}" height="18"/>`}).join('')}</svg>`}
 function vCourses(){return`<h1 class="title">Your courses</h1>
   <section class="sec"><h2>Create a course</h2><div class="stack"><input type="text" id="cnm" aria-label="Course name" placeholder="Course name" autocomplete="off" maxlength="120"><button class="btn p wide" data-a="newc">Create course ${ic('plus')}</button><span class="lab" id="cmsg" role="status"></span></div></section>`+
-  S.c.map(c=>{const s=cst(c),r=resumeAt(c),i=c.v.indexOf(r),p=(r&&S.p[r.id])||{},k='add:'+c.id;return`<section class="sec"><div class="head"><h2>${esc(c.t)}</h2><span class="lab">${Math.round(s.pct)}%</span></div><p class="lab">${s.n?`${s.done} of ${plural(s.n,'lesson')} done, ${fh(s.rem)} left`:'No lessons yet'}</p>${s.n?ticks(c,r):''}${r&&s.done<s.n?`<p class="lab">Next: lesson ${i+1}${p.p>1?', stopped at '+fm(p.p):''}</p>`:''}<div class="ctl">${s.n?`<button class="btn p" style="flex:1;justify-content:space-between" data-a="openc" data-c="${c.id}">${s.done<s.n&&p.p>1?'Resume':'Open course'} <span aria-hidden="true">↱</span></button>`:'<span style="flex:1"></span>'}<button class="btn d" data-a="delc" data-c="${c.id}" aria-label="Remove ${esc(c.t)}">${ic('trash')}</button></div>
-  <details class="acc add" data-sec="${k}"${openSecs.has(k)?' open':''}><summary><span>+ Add lesson</span></summary><div class="acc-body stack"><textarea id="add-${c.id}" aria-label="YouTube links for ${esc(c.t)}" placeholder="Paste video links, one per line, or a playlist link"></textarea><button class="btn wide" data-a="addl" data-c="${c.id}">Add to this course ${ic('plus')}</button><span class="lab" id="msg-${c.id}" role="status"></span></div></details></section>`}).join('')}
+  S.c.map(c=>{const s=cst(c),r=resumeAt(c),i=c.v.indexOf(r),p=(r&&S.p[r.id])||{},k='add:'+c.id;return`<section class="sec"><div class="head"><h2>${esc(c.t)}</h2><span class="lab">${Math.round(s.pct)}%</span></div><p class="lab">${s.n?`${s.done} of ${plural(s.n,'module')} done, ${fh(s.rem)} left`:'No modules yet'}</p>${s.n?ticks(c,r):''}${r&&s.done<s.n?`<p class="lab">Next: module ${i+1}${p.p>1?', stopped at '+fm(p.p):''}</p>`:''}<div class="ctl">${s.n?`<button class="btn p" style="flex:1;justify-content:space-between" data-a="openc" data-c="${c.id}">${s.done<s.n&&p.p>1?'Resume':'Open course'} <span aria-hidden="true">↱</span></button>`:'<span style="flex:1"></span>'}<button class="btn d" data-a="delc" data-c="${c.id}" aria-label="Remove ${esc(c.t)}">${ic('trash')}</button></div>
+  <details class="acc add" data-sec="${k}"${openSecs.has(k)?' open':''}><summary><span>+ Add module</span></summary><div class="acc-body stack"><textarea id="add-${c.id}" aria-label="YouTube links for ${esc(c.t)}" placeholder="Paste video links, one per line, or a playlist link"></textarea><button class="btn wide" data-a="addl" data-c="${c.id}">Add to this course ${ic('plus')}</button><span class="lab" id="msg-${c.id}" role="status"></span></div></details></section>`}).join('')}
 
 /* rings of dots that light from the centre outwards with the share of lessons finished */
 function dotField(f){const R=11,total=3*R*(R+1),lit=f>0?Math.max(1,Math.round(f*total)):0;let k=0,o='';
   for(let r=1;r<=R;r++)for(let i=0;i<r*6;i++){const a=i/(r*6)*Math.PI*2-Math.PI/2,on=k++<lit;o+=`<circle cx="${(Math.cos(a)*r*8.8).toFixed(1)}" cy="${(Math.sin(a)*r*8.8).toFixed(1)}" r="${on?1.8:1}" opacity="${on?1:.3}"/>`}
-  return`<svg class="dots" viewBox="-100 -100 200 200" fill="currentColor" role="img" aria-label="${Math.round(f*100)}% of lessons finished">${o}<rect x="-2" y="-2" width="4" height="4" fill="var(--red)"/></svg>`}
+  return`<svg class="dots" viewBox="-100 -100 200 200" fill="currentColor" role="img" aria-label="${Math.round(f*100)}% of modules finished">${o}<rect x="-2" y="-2" width="4" height="4" fill="var(--red)"/></svg>`}
 
 function chart(ds,vals){const W=320,H=170,L=30,B=18,mx=Math.max(...vals,60)*1.1,n=vals.length;
   const x=i=>L+i/(n-1)*(W-L-4),y=v=>H-B-v/mx*(H-B-8),pts=vals.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
@@ -493,7 +503,7 @@ function vInsights(){const c=S.c.find(x=>x.id===statC)||activeCourse(),t=S.l[tod
   <h1 class="title">${fh(tot)} watched<br>in ${rng} days</h1>
   <div class="seg range" role="group" aria-label="Range">${[7,30,90].map(n=>`<button data-a="range" data-n="${n}" aria-pressed="${rng===n}">${n} days</button>`).join('')}</div>
   ${chart(ds,vals)}<p class="lab" style="margin:10px 0 22px">${tot?'':'Nothing watched in this course in this range. '}${unlinked?'Some earlier watch time isn’t linked to a course.':''}</p>
-  <section class="sec"><div class="head"><h2>Course progress</h2><span class="lab">${s.done}/${s.n} lessons</span></div>${s.n?dotField(s.done/s.n)+`<div class="bar live" style="margin-top:18px"><i style="width:${s.pct}%"></i></div><p class="lab">${Math.round(s.pct)}% done, ${fh(s.rem)} left. ${eta(s.rem,c.id)}</p>`:'<p class="m">Add lessons to see progress.</p>'}</section>
+  <section class="sec"><div class="head"><h2>Course progress</h2><span class="lab">${s.done}/${s.n} modules</span></div>${s.n?dotField(s.done/s.n)+`<div class="bar live" style="margin-top:18px"><i style="width:${s.pct}%"></i></div><p class="lab">${Math.round(s.pct)}% done, ${fh(s.rem)} left. ${eta(s.rem,c.id)}</p>`:'<p class="m">Add modules to see progress.</p>'}</section>
   <section class="sec"><div class="head"><h2>Weekdays</h2><span class="lab">Average watch time</span></div>${weekChart(wa,names)}</section>
   ${rec?`<section class="sec"><h2>Where you stopped</h2><div class="list">${rec}</div></section>`:''}`}
 const ERR={'auth/unauthorized-domain':'Add '+location.hostname+' in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'Enable Google in Firebase → Authentication → Sign-in method.','permission-denied':'Firestore refused access. Publish firestore.rules in the Firebase Console.','auth/invalid-credential':'Wrong email or password. New here? Tap Sign up.','auth/email-already-in-use':'That email already has an account. Tap Log in.','auth/weak-password':'Use a password of at least 6 characters.','auth/invalid-email':'Enter a valid email address.','auth/missing-password':'Enter a password.','auth/too-many-requests':'Too many tries. Wait a few minutes.','google-rejected':'Firebase rejected the Google sign-in. Check that the client ID belongs to this project.','auth/popup-closed-by-user':'Sign-in window was closed.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then tap again.','auth/operation-not-supported-in-this-environment':'This browser can’t sign in. Open the site in Chrome or Safari.','auth/network-request-failed':'You appear to be offline.'};
@@ -513,7 +523,7 @@ function account(){let h=null;try{h=JSON.parse(localStorage.getItem(K+'.acct'))}
   return`<div class="prof">${me}<button class="pen" data-a="editAv" aria-label="Edit photo" aria-expanded="${!!avEdit}" aria-controls="avmenu">${ic('pencil')}</button></div>`+edit+sync}
 function vSettings(){const s=S.set,sec=(t,b)=>{const id=t.split(' ')[0].toLowerCase();return`<details class="acc" data-sec="${id}"${openSecs.has(id)?' open':''}><summary><h2>${t}</h2></summary><div class="acc-body">${b}</div></details>`};
   return`<div class="set"><h1 class="title">Settings</h1>
-  ${sec('Playback',`<div class="cr"><span>Default speed</span><span></span>${sgm('rate',[['1','1×'],['1.25','1.25×'],['1.5','1.5×'],['1.75','1.75×'],['2','2×']],s.rate)}</div>`+sld('rew','Rewind on resume',0,15,1,' s',s.rew)+sld('done','Mark lesson done at',70,100,1,'%',s.done)+tog('auto','Play next lesson automatically',s.auto))}
+  ${sec('Playback',`<div class="cr"><span>Default speed</span><span></span>${sgm('rate',[['1','1×'],['1.25','1.25×'],['1.5','1.5×'],['1.75','1.75×'],['2','2×']],s.rate)}</div>`+sld('rew','Rewind on resume',0,15,1,' s',s.rew)+sld('done','Mark module done at',70,100,1,'%',s.done)+tog('auto','Play next module automatically',s.auto))}
   ${sec('Account and sync',account())}
   ${sec('Backup and restore',`<div class="ctl" style="margin:0"><button class="btn" data-a="export">Download backup</button><button class="btn" data-a="copyb">Copy backup</button><button class="btn" data-a="import">Import from file</button><button class="btn" data-a="paste">Paste backup</button></div>`)}
   ${sec('Display',sld('size','Text size',0,3,1,'',SIZES.indexOf(s.size),s.size.toUpperCase())+tog('black','True black (OLED)',s.black)+tog('still','Reduce motion',s.still))}
@@ -567,7 +577,9 @@ function openWel(){if(!$('#welcome').hidden)return;
   $('#welcome').hidden=false;document.querySelector('.app').inert=true;$('#welmsg').textContent='';paintG();welLines()}
 
 /* ---------- actions ---------- */
+let adT=0;
 const A={
+  ad:()=>{VID().classList.add('yt');clearTimeout(adT);adT=setTimeout(()=>VID().classList.remove('yt'),15000);toast('Tap YouTube’s Skip button. Controls return in 15 seconds.')},
   fs:()=>fsToggle(),skip:d=>{if(!yp||!cur||!yp.getCurrentTime)return;const n=+d.n,D=dur()||1e9,from=pend!==null&&clockV===cur.v?pend:yp.getCurrentTime();
     clockV=cur.v;pend=shown=Math.max(0,Math.min(D-1,from+n));pendAt=performance.now();yp.seekTo(pend,true);flash(n);paint();if(!hidden())plTimer();setTimeout(snap,300)},
   tab:d=>{tab=d.t;render();scrollTo(0,0)},
@@ -581,6 +593,11 @@ const A={
   done:()=>{if(!cur)return;const p=prog(cur.v);p.done=p.done?0:1;p.u=Date.now();save(1);pc();render()},
   newc:createCourse,addl:d=>addLessons(d.c),goadd:d=>{openSecs.add('add:'+d.c);tab='courses';render();const e=$('[data-sec="add:'+d.c+'"]');if(e)e.scrollIntoView({block:'center'})},
   delc:async d=>{const c=S.c.find(x=>x.id===d.c);if(!c||!await confirmBox('Remove “'+esc(c.t)+'”?','Today’s time and your streak stay as they are.','Remove',1))return;S.c=S.c.filter(x=>x!==c);S.x.push(c.id);if(cur&&cur.c===c.id){cur=null;const L=latest();if(L){cur=L;open(L.v,false,L.c)}else{pc();yp&&yp.stopVideo()}}ac=null;S.u=Date.now();save(1);render()},
+  delm:async d=>{const find=()=>S.c.find(x=>x.id===d.c),m=find()&&find().v.find(v=>v.id===d.v);
+    if(!m||!await confirmBox('Remove module?','“'+esc(m.t)+'” will be removed from this course. Your watch time and streak stay as they are.','Remove',1))return;
+    const c=find(),i=c?c.v.findIndex(v=>v.id===d.v):-1;if(i<0)return;
+    if(cur&&cur.v===d.v)snap();c.v.splice(i,1);const k=d.c+'/'+d.v;S.xv[k]=Math.max(Date.now(),Math.abs(S.xv[k]||0)+1);
+    dropGone(i);save(1);render();toast('Module removed')},
   range:d=>{rng=+d.n;render()},
   look:d=>{S.set[d.k]=d.k==='rate'?+d.v:d.v;if(d.k==='rate'&&yp&&yp.setPlaybackRate)yp.setPlaybackRate(S.set.rate);look();touchSet();render()},
   gretry:gRetry,account:()=>{openSecs.add('account');tab='settings';render();scrollTo(0,0);const e=$('[data-sec=account]');if(e)e.scrollIntoView({block:'start'})},email:emailAuth,signout:async()=>{if(!C.fb){toast('Connect to the internet to sign out.');return}try{window.google&&google.accounts.id.disableAutoSelect();await C.fb.u.signOut(C.fb.auth)}catch(e){}localStorage.removeItem(K+'.acct');openWel();toast('Signed out')},
@@ -595,7 +612,7 @@ const A={
   reset:resetAll
 };
 const bk=()=>JSON.stringify(Object.assign({app:'uplift',v:1,exportedAt:new Date().toISOString()},S),null,2);
-function impText(t){try{const o=JSON.parse(t);if(!o||!Array.isArray(o.c)||typeof o.p!=='object')throw 0;const m=merge(S,o);S=m.s;save(1);look();render();toast('Backup merged')}catch(e){toast('That doesn’t look like a Uplift backup.')}}
+function impText(t){try{const o=JSON.parse(t);if(!o||!Array.isArray(o.c)||typeof o.p!=='object')throw 0;const m=merge(S,o);S=m.s;dropGone();save(1);look();render();toast('Backup merged')}catch(e){toast('That doesn’t look like a Uplift backup.')}}
 async function resetAll(){if(!await confirmBox('Reset all data?','This removes every course, and your watch history from this device'+(C.user?', your account and your other devices':'')+'. It can’t be undone. Your settings are kept.','Reset everything',1))return;
   clearTimeout(pt);dirty=0;if(C.unsub){C.unsub();C.unsub=null}
   try{if(C.user&&C.fb)await C.fb.f.deleteDoc(C.fb.f.doc(C.fb.db,'users',C.user.uid))}catch(e){}
@@ -620,9 +637,11 @@ document.addEventListener('click',e=>{const s=e.target.closest('summary'),d=s&&s
 
 /* ---------- cloud sync: Google sign-in + one Firestore document per user (users/{uid}) ---------- */
 function merge(a,b){const o=JSON.parse(JSON.stringify(a));b=norm(b);let up=0;if(b.e>a.e)return{s:b,up:0};if(b.e<a.e)return{s:a,up:1};
-  o.x=[...new Set([...a.x,...b.x])];if(a.x.some(i=>!b.x.includes(i)))up=1;
+  o.x=[...new Set([...a.x,...b.x])];
+  for(const k in b.xv)if(Math.abs(b.xv[k])>Math.abs(o.xv[k]||0))o.xv[k]=b.xv[k];
+  for(const k in a.xv)if(Math.abs(a.xv[k])>Math.abs(b.xv[k]||0))up=1;if(a.x.some(i=>!b.x.includes(i)))up=1;
   b.c.forEach(c=>{const y=o.c.find(z=>z.id===c.id);if(!y)return o.c.push(c);c.v.forEach(v=>{if(!y.v.some(w=>w.id===v.id))y.v.push(v)})});
-  if(a.c.some(c=>{const y=b.c.find(z=>z.id===c.id);return y&&c.v.some(v=>!y.v.some(w=>w.id===v.id))}))up=1;if(a.c.some(c=>!b.c.some(y=>y.id===c.id)&&!b.x.includes(c.id)))up=1;o.c=o.c.filter(c=>!o.x.includes(c.id));
+  if(a.c.some(c=>{const y=b.c.find(z=>z.id===c.id);return y&&c.v.some(v=>!y.v.some(w=>w.id===v.id))}))up=1;if(a.c.some(c=>!b.c.some(y=>y.id===c.id)&&!b.x.includes(c.id)))up=1;o.c=o.c.filter(c=>!o.x.includes(c.id));o.c.forEach(c=>c.v=c.v.filter(v=>!(o.xv[c.id+'/'+v.id]>0)));
   for(const k in b.p)if(!o.p[k]||(b.p[k].u||0)>(o.p[k].u||0))o.p[k]=b.p[k];
   for(const k in a.p)if(!b.p[k]||(a.p[k].u||0)>(b.p[k].u||0))up=1;
   for(const id in b.cl){const t=o.cl[id]||(o.cl[id]={});for(const k in b.cl[id])if(b.cl[id][k]>(t[k]||0))t[k]=b.cl[id][k]}
@@ -639,6 +658,7 @@ async function boot(){if(!CFG_OK||!navigator.onLine||C.booted)return;C.booted=1;
     C.unsub=f.f.onSnapshot(f.f.doc(f.db,'users',u.uid),onSnap,e=>setSt('error',e.code))},e=>setSt('error',e.code))}catch(e){C.booted=0;setSt('error',e.code||'network')}}
 function onSnap(s){if(s.metadata.hasPendingWrites)return;pfIn(s);
   if(s.exists()){let r;try{r=JSON.parse(s.data().state)}catch(e){return setSt('error','bad-data')}const bp=cur&&S.p[cur.v]?S.p[cur.v].p:0,m=merge(S,r);S=m.s;persist();look();if(m.up)dirty=1;
+    dropGone();
     if(ps()!==1){const L=latest();if(L&&(!cur||L.v!==cur.v)){cur=L;ac=L.c;open(L.v,false,L.c)}else if(cur&&S.p[cur.v]&&S.p[cur.v].p-bp>10)open(cur.v,false,cur.c)}}
   else dirty=1;
   C.first=0;setSt('synced');if(dirty)push();else if(!typing())render()}
